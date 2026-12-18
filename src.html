@@ -274,6 +274,14 @@
   .rpsrow { display: flex; justify-content: space-around; align-items: flex-end; margin-top: 8px; }
   .rpsrow .who2 { display: flex; flex-direction: column; align-items: center; gap: 24px; min-width: 110px; font-family: var(--pix); font-size: 9px; }
   .rpsrow .hand { font-size: 48px; line-height: 1; display: inline-block; }
+  .pals { display: inline-flex; gap: 4px; align-items: flex-end; height: 26px; vertical-align: middle; }
+  .pals i { display: block; width: 5px; height: 26px; background: #ffd166; box-shadow: 1px 0 0 #b07d12, 0 -3px 0 #ff5fb8 inset; }
+  .pals em { font-size: 10px; font-style: normal; opacity: .7; }
+  #startBox .ch button .sticks { display: flex; justify-content: center; height: 30px; margin-bottom: 6px; }
+  #startBox .ch.nums button { min-width: 40px; padding: 10px 0; font-size: 12px; }
+  #startBox .ch button:disabled { opacity: .35; }
+  .rpsrow .gs { font-size: 8px; color: var(--lilas); }
+  .rpsrow .pv { min-height: 26px; display: flex; gap: 6px; align-items: center; }
   .rnote { font-size: 12px; opacity: .75; margin: -4px 0 6px; }
   .opts.rl button { padding: 8px 10px; font-size: 12px; font-weight: 700; }
   .react.t { font-family: var(--pix); font-weight: 400; font-size: 10px; line-height: 1.5; border-radius: 0; box-shadow: 4px 4px 0 var(--ink); }
@@ -355,7 +363,7 @@
     <li><b>Laterais (8 filas):</b> desce alternando cor (preto em vermelho). Fila vazia aceita qualquer carta. Só a carta de fora mexe.</li>
     <li><b>Carregar a outra:</b> pode jogar carta no crapô ou no descarte dela se for do <b>mesmo naipe</b> e <b>uma acima ou abaixo</b>.</li>
     <li><b>Sua vez:</b> mexa à vontade. Depois toque na sua <b>mão</b> pra virar uma carta: ela cai em cima do seu <b>descarte</b>. Se der pra jogar, jogue e vire outra. Quando não der (ou não quiser), toque em <b>Passar a vez</b>.</li>
-    <li><b>Seu descarte:</b> só dá pra jogar a carta que você <b>acabou de virar</b>. As que já estavam no seu descarte ficam lá até a mão acabar (aí o descarte vira a mão de novo). Em <b>Personalizar → Regras da casa</b> dá pra liberar a carta de baixo do descarte e escolher como decidir quem começa (carta mais alta, cara ou coroa, jokenpô).</li>
+    <li><b>Seu descarte:</b> só dá pra jogar a carta que você <b>acabou de virar</b>. As que já estavam no seu descarte ficam lá até a mão acabar (aí o descarte vira a mão de novo). Em <b>Personalizar → Regras da casa</b> dá pra liberar a carta de baixo do descarte e escolher como decidir quem começa (carta mais alta, cara ou coroa, jokenpô, purrinha).</li>
     <li><b>Prioridade:</b> se dá pra subir carta na fundação, tem que subir antes de qualquer outra jogada. E tem que jogar do crapô antes de virar a mão.</li>
     <li><b>CRAPÔ!</b> Se a outra furar a prioridade, aperte o botão <b>CRAPÔ!</b> na hora: a vez passa pra você. Se apertar errado, é alarme falso 😅 Quando alguém leva um crapô, a carta esquecida e o lugar onde ela podia ir piscam em rosa.</li>
     <li><b>Como jogar aqui:</b> toque numa carta pra selecionar e depois toque no destino. Toque duplo manda direto pra fundação. Travou? A 💡 lâmpada mostra as jogadas possíveis.</li>
@@ -404,7 +412,7 @@ const FELTS = { roxo: ['#3b1f5e', '#1c0d33', 'Roxo'], verde: ['#1f6b45', '#0f3a2
 const LSP = (typeof location !== 'undefined' && new URLSearchParams(location.search).has('local')) ? sessionStorage : localStorage;
 let PROFILE = Object.assign({ name: '', icon: '🐸', color: COLORS[0], felt: 'roxo', back: 'monstera', start: 'classico', wasteTop: false },
   (() => { try { return JSON.parse(LSP.getItem('crapo:profile')) || {}; } catch { return {}; } })());
-const STARTS = { classico: 'Carta mais alta do crapô', moeda: 'Cara ou coroa', jokenpo: 'Jokenpô' };
+const STARTS = { classico: 'Carta mais alta do crapô', moeda: 'Cara ou coroa', jokenpo: 'Jokenpô', purrinha: 'Purrinha' };
 const hostOpts = () => ({ start: STARTS[PROFILE.start] ? PROFILE.start : 'classico', wasteTop: !!PROFILE.wasteTop });
 function saveProfile() { try { LSP.setItem('crapo:profile', JSON.stringify(PROFILE)); } catch {} }
 function applyFelt() { const f = FELTS[PROFILE.felt] || FELTS.roxo; const r = document.documentElement.style; r.setProperty('--felt', f[0]); r.setProperty('--felt2', f[1]); }
@@ -442,6 +450,7 @@ function deal(profs) {
   const st = { players, tableau, found: Array.from({ length: 8 }, () => []), turn, violation: null, winner: null,
            msg: { text: `${players[turn].name} começa!`, n: 1 }, last: '', seq: 0, opts };
   if (opts.start === 'moeda') { st.phase = 'moeda'; st.coin = { chooser: Math.round(Math.random()), pick: null, res: null, id: null }; st.msg = { text: 'Cara ou coroa?', n: 1 }; }
+  if (opts.start === 'purrinha') { st.phase = 'purrinha'; st.pur = { hands: [null, null], guesses: [null, null], first: Math.round(Math.random()), last: null }; st.msg = { text: 'Purrinha!', n: 1 }; }
   if (opts.start === 'jokenpo') { st.phase = 'jokenpo'; st.rps = { picks: [null, null], last: null }; st.msg = { text: 'Jokenpô!', n: 1 }; }
   return st;
 }
@@ -530,6 +539,31 @@ function apply(st, p, a) {
     st.turn = st.coin.res === a.v ? p : 1 - p; st.phase = null;
     st.msg = { text: `Deu ${st.coin.res}! ${st.players[st.turn].name} começa`, n: (st.msg?.n || 0) + 1, quiet: true };
     return null;
+  }
+  if (st.phase === 'purrinha') {
+    const q = st.pur;
+    if (a.t === 'purHand') {
+      if (q.hands[p] != null) return 'Você já escondeu';
+      if (![0, 1, 2, 3].includes(a.v)) return 'De 0 a 3 palitinhos';
+      q.hands[p] = a.v; return null;
+    }
+    if (a.t === 'purGuess') {
+      if (q.hands[0] == null || q.hands[1] == null) return 'Esperem as duas esconderem os palitinhos';
+      const second = q.guesses[q.first] != null, who = second ? 1 - q.first : q.first;
+      if (who !== p) return 'Espere a sua vez de chutar';
+      if (!Number.isInteger(a.v) || a.v < 0 || a.v > 6) return 'Chute de 0 a 6';
+      if (second && a.v === q.guesses[q.first]) return 'Esse número já foi chutado';
+      q.guesses[p] = a.v;
+      if (second) {
+        const total = q.hands[0] + q.hands[1];
+        const w = q.guesses[0] === total ? 0 : q.guesses[1] === total ? 1 : null;
+        q.last = { hands: q.hands.slice(), guesses: q.guesses.slice(), total, w, id: Math.random() };
+        q.hands = [null, null]; q.guesses = [null, null]; q.first = 1 - q.first;
+        if (w != null) { st.turn = w; st.phase = null; st.msg = { text: `${st.players[w].name} começa!`, n: (st.msg?.n || 0) + 1, quiet: true }; }
+      }
+      return null;
+    }
+    return 'Primeiro: purrinha!';
   }
   if (st.phase === 'jokenpo') {
     if (a.t !== 'rps') return 'Primeiro: jokenpô!';
@@ -1012,14 +1046,14 @@ function showGame() {
 const esc = t => String(t).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]);
 const HANDS = { pedra: '✊', papel: '✋', tesoura: '✌️' };
 let fxId, fxBusy = false;
-const resId = () => state.coin ? state.coin.id : state.rps && state.rps.last ? state.rps.last.id : null;
+const resId = () => state.coin ? state.coin.id : state.rps && state.rps.last ? state.rps.last.id : state.pur && state.pur.last ? state.pur.last.id : null;
 function startUI() {
   const ov = $('startFx'), box = $('startBox');
   if (!state || state.winner != null) { ov.classList.add('hidden'); fxBusy = false; return; }
   const rid = resId();
   if (fxId === undefined) fxId = state.phase ? null : rid;   // ao abrir/recarregar a página, não repete animação antiga
   if (fxBusy) return;
-  if (rid && rid !== fxId) { fxId = rid; return state.coin ? coinFx() : rpsFx(); }
+  if (rid && rid !== fxId) { fxId = rid; return state.coin ? coinFx() : state.pur ? purFx() : rpsFx(); }
   if (!state.phase) { ov.classList.add('hidden'); return; }
   ov.classList.remove('hidden');
   const O = state.players[1 - me];
@@ -1029,6 +1063,24 @@ function startUI() {
       (mine ? '<p>Você escolhe:</p><div class="ch"><button data-v="cara">Cara</button><button data-v="coroa">Coroa</button></div>'
             : `<p>${esc(O.name)} está escolhendo…</p>`);
     box.querySelectorAll('.ch button').forEach(b => b.onclick = () => { b.parentNode.querySelectorAll('button').forEach(x => x.disabled = true); act({ t: 'coin', v: b.dataset.v }); });
+  } else if (state.phase === 'purrinha') {
+    const q = state.pur, mh = q.hands[me], oh = q.hands[1 - me], on = esc(O.name);
+    let h = '<h2>Purrinha!</h2>';
+    if (mh == null) {
+      h += '<p>Quantos palitinhos você esconde na mão?</p><div class="ch">' + [0, 1, 2, 3].map(n => `<button data-h="${n}"><span class="sticks">${sticks(n)}</span>${n}</button>`).join('') + '</div>' +
+        `<div class="res" style="color:var(--lilas)">${oh != null ? on + ' já escondeu ✓' : ''}</div>`;
+    } else if (oh == null) {
+      h += `<p>Você escondeu <b>${mh}</b> ${sticks(mh)}</p><p>Esperando ${on} esconder…</p>`;
+    } else {
+      const second = q.guesses[q.first] != null, who = second ? 1 - q.first : q.first, taken = second ? q.guesses[q.first] : null;
+      h += `<p>Você escondeu <b>${mh}</b> ${sticks(mh)}</p>`;
+      if (taken != null) h += `<p>${q.first === me ? 'Você chutou' : on + ' chutou'} <b>${taken}</b></p>`;
+      if (who === me) h += '<p>Seu chute: quantos palitinhos no total?</p><div class="ch nums">' + [0, 1, 2, 3, 4, 5, 6].map(n => `<button data-g="${n}"${n === taken ? ' disabled' : ''}>${n}</button>`).join('') + '</div>';
+      else h += `<p>Esperando ${on} chutar…</p>`;
+    }
+    box.innerHTML = h;
+    box.querySelectorAll('.ch button').forEach(b => b.onclick = () => { b.parentNode.querySelectorAll('button').forEach(x => x.disabled = true);
+      act(b.dataset.h != null ? { t: 'purHand', v: +b.dataset.h } : { t: 'purGuess', v: +b.dataset.g }); });
   } else {
     const r = state.rps, myPick = r.picks[me], other = r.picks[1 - me];
     box.innerHTML = `<h2>Jo-ken-pô!</h2>` + (!myPick
@@ -1057,6 +1109,23 @@ function coinFx() {
     box.querySelector('.res').innerHTML = `Deu ${c.res.toUpperCase()}!<br>${state.turn === me ? 'Você começa!' : esc(starter) + ' começa!'}`;
   }, 2450);
   fxDone(4100);
+}
+const sticks = n => '<span class="pals">' + '<i></i>'.repeat(n) + (n ? '' : '<em>vazia</em>') + '</span>';
+function purFx() {
+  fxBusy = true; const L = state.pur.last, ov = $('startFx'), box = $('startBox');
+  ov.classList.remove('hidden');
+  const nm = i => i === me ? 'Você' : esc(state.players[i].name);
+  box.innerHTML = `<h2>Purrinha!</h2><div class="rpsrow">` + [me, 1 - me].map(i => `<div class="who2"><span class="hand">✊</span><span class="pv"></span>${nm(i)}<span class="gs">chute: ${L.guesses[i]}</span></div>`).join('') + `</div><div class="res"></div>`;
+  const hs = box.querySelectorAll('.hand');
+  hs.forEach(h => h.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(-14px)' }, { transform: 'translateY(0)' }], { duration: 380, iterations: 3, easing: 'ease-in-out' }));
+  if (!MUTED) try { [0, .38, .76].forEach(t => noise(.06, .35, t, 2500)); } catch {}
+  setTimeout(() => {
+    [me, 1 - me].forEach((i, k) => { hs[k].textContent = '🖐️'; box.querySelectorAll('.pv')[k].innerHTML = sticks(L.hands[i]) + ` <b>${L.hands[i]}</b>`; });
+    const res = box.querySelector('.res');
+    if (L.w == null) { res.innerHTML = `Deu ${L.total}. Ninguém acertou!<br>De novo…`; playSound('buzina'); }
+    else { res.innerHTML = `Deu ${L.total}! ${L.w === me ? 'Você acertou!<br>Você começa!' : nm(L.w) + ' acertou!<br>' + nm(L.w) + ' começa!'}`; playSound('moeda'); }
+  }, 1200);
+  fxDone(L.w == null ? 3200 : 3800);
 }
 function rpsFx() {
   fxBusy = true; const L = state.rps.last, ov = $('startFx'), box = $('startBox');
@@ -1257,6 +1326,17 @@ function botTick() {
   if (fxBusy) { botTimer = setTimeout(botTick, 400); return; }
   if (state.phase === 'moeda') {
     if (state.coin.chooser === 1 && !state.coin.pick) botTimer = setTimeout(() => { apply(state, 1, { t: 'coin', v: Math.random() < .5 ? 'cara' : 'coroa' }); saveAndBroadcast(); }, 1400);
+    return;
+  }
+  if (state.phase === 'purrinha') {
+    const q = state.pur, R = n => Math.floor(Math.random() * n);
+    if (q.hands[1] == null) botTimer = setTimeout(() => { apply(state, 1, { t: 'purHand', v: R(4) }); saveAndBroadcast(); }, 900);
+    else if (q.hands[0] != null) {
+      const second = q.guesses[q.first] != null, who = second ? 1 - q.first : q.first;
+      if (who === 1) botTimer = setTimeout(() => {
+        let g; do g = q.hands[1] + R(4); while (second && g === q.guesses[q.first]);
+        apply(state, 1, { t: 'purGuess', v: g }); saveAndBroadcast(); }, 1100);
+    }
     return;
   }
   if (state.phase === 'jokenpo') {
