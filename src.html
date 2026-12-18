@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>Crapô das Irmãs</title>
+<title>Nana &amp; Nat</title>
 <style>
   :root { --cw: 60px; --ch: 84px; --felt: #1f5e3b; --felt2: #174a2e; --p0: #c2185b; --p1: #1565c0; }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -41,6 +41,7 @@
   .opts.bk .mini { width: 44px; height: 62px; border-radius: 6px; border: 2px solid #fff; margin: 0 auto 3px; }
   .avatar { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 50%; font-size: 18px; background: rgba(0,0,0,.25); border: 2px solid var(--pc, #fff); flex: none; }
   .pinfo .who { display: inline-flex; align-items: center; gap: 6px; }
+  #hintBtn { position: fixed; top: 6px; right: 96px; background: rgba(0,0,0,.25); color: #fff; padding: 4px 9px; font-size: 16px; z-index: 30; }
   #reactBtn { position: fixed; top: 6px; right: 52px; background: rgba(0,0,0,.25); color: #fff; padding: 4px 9px; font-size: 16px; z-index: 30; }
   #tray { position: fixed; left: 50%; bottom: 10px; transform: translateX(-50%); width: min(96vw, 460px); max-height: 70vh; overflow: auto;
     background: rgba(20,20,20,.92); border-radius: 16px; padding: 12px; z-index: 44; box-shadow: 0 6px 30px #000a; }
@@ -65,7 +66,8 @@
   body:not(.land) .pinfo .turn { margin-top: 0; }
   body:not(.land) #mySide .actions { flex-direction: row; }
   /* tela deitada (computador / celular de lado): jogadoras nas laterais */
-  body.land #game { flex-direction: row; justify-content: center; align-items: center; gap: calc(var(--cw) * .5); padding: 12px 12px 28px; }
+  body.land #game { flex-direction: row; justify-content: center; align-items: center; gap: calc(var(--cw) * .5); padding: 12px 4vw 28px; }
+  body.land .side { width: calc(var(--cw) * 2.25 + 4px); flex: none; }
   body.land .side { flex-direction: column; width: auto; gap: 12px; }
   body.land .piles { display: grid; grid-template-columns: repeat(2, var(--cw)); column-gap: calc(var(--cw) * .25); row-gap: calc(var(--cw) * .12 + 26px); }
   body.land .pinfo { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 4px; }
@@ -97,9 +99,9 @@
   .card .c1 small { display: block; font-size: calc(var(--cw) * .24); }
   .card .big { position: absolute; right: 6%; bottom: 3%; font-size: calc(var(--cw) * .55); line-height: 1; }
   .card.back { border: 3px solid #fff; background-repeat: repeat; }
-  .bk-monstera { background: var(--svg-monstera) -10% -6% / 105% auto, #1d5a3a; }
-  .bk-nuvens { background: var(--svg-nuvens) 0 0 / 70% auto, linear-gradient(#6fbfea, #bfe6fb); }
-  .bk-delft { background: var(--svg-delft) 0 0 / 50% auto, #f6f2e8; }
+  .bk-monstera { background: var(--svg-monstera) center / cover no-repeat, #1d5a3a; }
+  .bk-gatinho { background: var(--svg-gatinho) center / cover no-repeat, #fbd3df; }
+  .bk-holanda { background: var(--svg-holanda) center / cover no-repeat, #8ec9f0; }
   .backpick { display: flex; gap: 14px; justify-content: center; margin: 8px 0 16px; }
   .backpick button { background: none; padding: 0; text-align: center; color: #fff; font-size: 11px; font-weight: 700; }
   .backpick .mini { width: 58px; height: 81px; border-radius: 7px; border: 3px solid #fff; margin: 0 auto 4px; box-shadow: 0 1px 4px #0008; }
@@ -151,6 +153,7 @@
       <div class="row">
         <button class="btn" id="copyBtn">Copiar link</button>
       </div>
+      <div class="row"><button class="btn ghost" id="backBtn">← Voltar</button></div>
       <p id="waitMsg" style="margin-top:16px">Esperando ela entrar… ⏳</p>
     </div>
   </div>
@@ -167,26 +170,30 @@
 <div id="conn"></div>
 <button id="menuBtn" class="hidden">☰</button>
 <button id="reactBtn" class="hidden">😊</button>
+<button id="hintBtn" class="hidden" title="Dica">💡</button>
 <div id="tray" class="hidden"></div>
 <div id="toast"></div>
 <div id="winner" class="hidden"><div class="panel"><h1 id="winTxt"></h1><p>Mais uma?</p><button class="btn" id="againBtn">Jogar de novo</button></div></div>
 <div id="help" class="hidden"><div class="panel">
   <h3 style="margin-top:0">Regras rapidinhas</h3>
   <ul style="padding-left:18px">
-    <li><b>Objetivo:</b> ser a primeira a se livrar do seu <b>monte</b> (crapô, 13 cartas), da <b>mão</b> e do <b>lixo</b>.</li>
+    <li><b>Objetivo:</b> ser a primeira a se livrar do seu <b>crapô</b> (o monte de 13 cartas), da <b>mão</b> e do <b>lixo</b>.</li>
     <li><b>Centro:</b> as 8 fundações sobem do Ás ao Rei, mesmo naipe.</li>
     <li><b>Laterais (8 filas):</b> desce alternando cor (preto em vermelho). Fila vazia aceita qualquer carta. Só a carta de fora mexe.</li>
-    <li><b>Carregar a outra:</b> pode jogar carta no monte ou no lixo dela se for do <b>mesmo naipe</b> e <b>uma acima ou abaixo</b>.</li>
+    <li><b>Carregar a outra:</b> pode jogar carta no crapô ou no lixo dela se for do <b>mesmo naipe</b> e <b>uma acima ou abaixo</b>.</li>
     <li><b>Sua vez:</b> mexa à vontade. Depois toque na sua <b>mão</b> pra virar uma carta. Se der, jogue ela e vire outra. Quando não quiser/puder mais, toque no seu <b>lixo</b> pra descartar — aí passa a vez.</li>
-    <li><b>Prioridade:</b> se dá pra subir carta na fundação, tem que subir antes de qualquer outra jogada. E tem que jogar do monte antes de virar a mão.</li>
+    <li><b>Prioridade:</b> se dá pra subir carta na fundação, tem que subir antes de qualquer outra jogada. E tem que jogar do crapô antes de virar a mão.</li>
     <li><b>CRAPÔ!</b> Se a outra furar a prioridade, aperte o botão <b>CRAPÔ!</b> na hora: a vez passa pra você. Se apertar errado, é alarme falso 😅</li>
-    <li><b>Como jogar aqui:</b> toque numa carta pra selecionar (os lugares possíveis ficam verdes) e toque no destino. Toque duplo manda direto pra fundação.</li>
+    <li><b>Como jogar aqui:</b> toque numa carta pra selecionar e depois toque no destino. Toque duplo manda direto pra fundação. Travou? A 💡 lâmpada mostra as jogadas possíveis.</li>
   </ul>
   <h3>Seu perfil</h3>
   <div class="ped" id="profMenu"></div>
   <div class="row" style="display:flex;gap:8px">
     <button class="btn" onclick="document.getElementById('help').classList.add('hidden')">Bora!</button>
     <button class="btn ghost" id="restartBtn">Reiniciar partida</button>
+  </div>
+  <div class="row" style="display:flex;gap:8px;margin-top:8px">
+    <button class="btn ghost" id="leaveBtn">← Sair da sala</button>
   </div>
 </div></div>
 
@@ -197,12 +204,12 @@
 const SUITS = ['♠','♥','♦','♣'];
 const RANKS = ['','A','2','3','4','5','6','7','8','9','10','J','Q','K'];
 const BACKS = {
-  monstera: { nome: 'Costela-de-adão', svg: `<svg xmlns='http://www.w3.org/2000/svg' width='70' height='70' viewBox='0 0 70 70'><g transform='rotate(-35 35 35)'><path d='M35 46V68' stroke='#4a9e6b' stroke-width='2.4' stroke-linecap='round'/><path d='M35 14C40 4 60 4 64 22C68 40 54 56 35 60C16 56 2 40 6 22C10 4 30 4 35 14Z' fill='#5cb87f'/><g stroke='#1d5a3a' stroke-width='3.6' stroke-linecap='round' fill='none'><path d='M5 26L22 31M6 38L23 38M13 50L26 43M65 26L48 31M64 38L47 38M57 50L44 43M14 10L26 22M56 10L44 22'/></g><path d='M35 15V58' stroke='#3a8c5c' stroke-width='2'/><ellipse cx='28' cy='36' rx='2' ry='3.6' fill='#1d5a3a'/><ellipse cx='42' cy='36' rx='2' ry='3.6' fill='#1d5a3a'/></g></svg>` },
-  nuvens: { nome: 'Nuvens', svg: `<svg xmlns='http://www.w3.org/2000/svg' width='60' height='46' viewBox='0 0 60 46'><g fill='#fff'><circle cx='13' cy='16' r='6'/><circle cx='22' cy='11' r='8'/><circle cx='31' cy='16' r='6'/><rect x='7' y='15' width='30' height='7' rx='3.5'/></g><g fill='#fff' opacity='.85'><circle cx='42' cy='37' r='5'/><circle cx='49' cy='33' r='6.5'/><circle cx='56' cy='37' r='4.5'/><rect x='37' y='36' width='23' height='6' rx='3'/></g></svg>` },
-  delft: { nome: 'Azulejo (Holanda)', svg: `<svg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'><rect x='.5' y='.5' width='31' height='31' fill='none' stroke='#2a4f9e' stroke-width='1'/><g fill='#2a4f9e'><circle cx='0' cy='0' r='5'/><circle cx='32' cy='0' r='5'/><circle cx='0' cy='32' r='5'/><circle cx='32' cy='32' r='5'/><ellipse cx='16' cy='9.3' rx='2.6' ry='5'/><ellipse cx='16' cy='22.7' rx='2.6' ry='5'/><ellipse cx='9.3' cy='16' rx='5' ry='2.6'/><ellipse cx='22.7' cy='16' rx='5' ry='2.6'/></g><circle cx='16' cy='16' r='2.6' fill='#f6f2e8' stroke='#2a4f9e' stroke-width='1.4'/></svg>` },
+  monstera: { nome: 'Costela-de-adão', svg: `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 140' preserveAspectRatio='xMidYMid slice'><defs><linearGradient id='g' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#1f5f3d'/><stop offset='1' stop-color='#123824'/></linearGradient><clipPath id='L'><path d='M50 34C58 20 88 20 93 50C97 80 78 110 50 118C22 110 3 80 7 50C12 20 42 20 50 34Z'/></clipPath></defs><rect width='100' height='140' fill='url(#g)'/><g transform='rotate(-14 50 72)'><path d='M50 34 Q55 14 72 -6' stroke='#3c8a58' stroke-width='3.2' fill='none' stroke-linecap='round'/><path d='M50 34C58 20 88 20 93 50C97 80 78 110 50 118C22 110 3 80 7 50C12 20 42 20 50 34Z' fill='#4caa6c'/><g stroke='#174a30' stroke-width='4.2' stroke-linecap='round' fill='none' clip-path='url(#L)'><path d='M59 44L99 36M60 58L101 56M60 72L100 77M59 86L95 98M56 99L84 116M41 44L1 36M40 58L-1 56M40 72L0 77M41 86L5 98M44 99L16 116'/></g><path d='M50 36V116' stroke='#7fd09b' stroke-width='2'/><g stroke='#6cc08a' stroke-width='.9' fill='none' opacity='.8' clip-path='url(#L)'><path d='M51 51L92 47M51 65L94 66M51 79L91 87M51 93L82 107M49 51L8 47M49 65L6 66M49 79L9 87M49 93L18 107'/></g><g fill='#174a30'><ellipse cx='56' cy='51' rx='2.2' ry='4' transform='rotate(-10 56 51)'/><ellipse cx='44' cy='51' rx='2.2' ry='4' transform='rotate(10 44 51)'/><ellipse cx='56.5' cy='79' rx='2.2' ry='4.2' transform='rotate(-10 56 79)'/><ellipse cx='43.5' cy='79' rx='2.2' ry='4.2' transform='rotate(10 44 79)'/><ellipse cx='55' cy='93' rx='1.8' ry='3.4'/><ellipse cx='45' cy='93' rx='1.8' ry='3.4'/></g></g></svg>` },
+  gatinho: { nome: 'Gatinho', svg: `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 140' preserveAspectRatio='xMidYMid slice'><rect width='100' height='140' fill='#fbd3df'/><g fill='#f3a6bd'><g transform='translate(14 16) rotate(-20)'><ellipse cx='0' cy='4' rx='5' ry='4'/><circle cx='-5' cy='-3' r='2'/><circle cx='0' cy='-5' r='2'/><circle cx='5' cy='-3' r='2'/></g><g transform='translate(84 122) rotate(20)'><ellipse cx='0' cy='4' rx='5' ry='4'/><circle cx='-5' cy='-3' r='2'/><circle cx='0' cy='-5' r='2'/><circle cx='5' cy='-3' r='2'/></g><g transform='translate(86 20) rotate(15)'><ellipse cx='0' cy='4' rx='4' ry='3.2'/><circle cx='-4' cy='-2.5' r='1.6'/><circle cx='0' cy='-4' r='1.6'/><circle cx='4' cy='-2.5' r='1.6'/></g><g transform='translate(15 120) rotate(-15)'><ellipse cx='0' cy='4' rx='4' ry='3.2'/><circle cx='-4' cy='-2.5' r='1.6'/><circle cx='0' cy='-4' r='1.6'/><circle cx='4' cy='-2.5' r='1.6'/></g></g><path d='M24 58L22 28L44 46Z M76 58L78 28L56 46Z' fill='#f29a4a'/><path d='M27 52L26 35L39 46Z M73 52L74 35L61 46Z' fill='#f7b6c8'/><ellipse cx='50' cy='74' rx='31' ry='27' fill='#f29a4a'/><path d='M50 47c-4 6-4 12 0 16c4-4 4-10 0-16Z M38 50c-2 5-1 9 2 11 M62 50c2 5 1 9-2 11' fill='#e07d2c' stroke='#e07d2c' stroke-width='1.5'/><ellipse cx='50' cy='84' rx='15' ry='11' fill='#fff3e6'/><ellipse cx='39' cy='72' rx='4.2' ry='5.4' fill='#2b2b2b'/><ellipse cx='61' cy='72' rx='4.2' ry='5.4' fill='#2b2b2b'/><circle cx='40.4' cy='70' r='1.5' fill='#fff'/><circle cx='62.4' cy='70' r='1.5' fill='#fff'/><path d='M47 80h6l-3 3.4Z' fill='#e86a8a'/><path d='M50 83.4v2.2M50 85.6c-1.5 2.4-4.5 2.4-5.5 0.6M50 85.6c1.5 2.4 4.5 2.4 5.5 0.6' stroke='#2b2b2b' stroke-width='1.3' fill='none' stroke-linecap='round'/><circle cx='31' cy='82' r='4' fill='#f7a1b5' opacity='.8'/><circle cx='69' cy='82' r='4' fill='#f7a1b5' opacity='.8'/><g stroke='#2b2b2b' stroke-width='.9' stroke-linecap='round'><path d='M36 82L19 79M36 85L20 87M64 82L81 79M64 85L80 87'/></g><path d='M35 106c5 4 25 4 30 0' stroke='#e86a8a' stroke-width='3' fill='none' stroke-linecap='round'/><circle cx='50' cy='109' r='3' fill='#ffd54f'/></svg>` },
+  holanda: { nome: 'Holanda', svg: `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 140' preserveAspectRatio='xMidYMid slice'><defs><linearGradient id='c' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#8ec9f0'/><stop offset='1' stop-color='#d9f0fb'/></linearGradient></defs><rect width='100' height='140' fill='url(#c)'/><rect y='0' width='100' height='7' fill='#ae1c28'/><rect y='7' width='100' height='7' fill='#fff'/><rect y='14' width='100' height='7' fill='#21468b'/><circle cx='80' cy='36' r='8' fill='#ffd54f'/><path d='M0 96Q50 86 100 96V140H0Z' fill='#5fae4e'/><path d='M42 98L45 58H55L58 98Z' fill='#7a4a2b'/><path d='M43 60L50 48L57 60Z' fill='#4a2c19'/><rect x='47.5' y='84' width='5' height='14' rx='2' fill='#3a2312'/><circle cx='50' cy='60' r='2.4' fill='#3a2312'/><g fill='#fff' stroke='#5b3a22' stroke-width='1.2'><path d='M50 60L49 30H53Z'/><path d='M50 60L80 59V63Z'/><path d='M50 60L51 90H47Z'/><path d='M50 60L20 61V57Z'/></g><g stroke='#5b3a22' stroke-width='.8'><path d='M50 33H53M50 40H52.5M50 47H52M77 59V63M70 59V62M63 59.5V61.5M47 87H50M47.5 80H50M48 73H50M23 57V61M30 58V61M37 58.5V60.5'/></g><g><g fill='#3f8f3a'><path d='M8 140V112M20 140V108M32 140V113M68 140V113M80 140V108M92 140V112' stroke='#3f8f3a' stroke-width='1.6'/></g><g><path d='M4 112q4-8 8 0q-1 5-4 5q-3 0-4-5Z' fill='#e63946'/><path d='M16 108q4-8 8 0q-1 5-4 5q-3 0-4-5Z' fill='#ff8c1a'/><path d='M28 113q4-8 8 0q-1 5-4 5q-3 0-4-5Z' fill='#ffd23f'/><path d='M64 113q4-8 8 0q-1 5-4 5q-3 0-4-5Z' fill='#ff8c1a'/><path d='M76 108q4-8 8 0q-1 5-4 5q-3 0-4-5Z' fill='#e63946'/><path d='M88 112q4-8 8 0q-1 5-4 5q-3 0-4-5Z' fill='#d6457e'/></g><g fill='#ff8c1a' opacity='.9'><path d='M10 126q3-6 6 0q-1 4-3 4q-2 0-3-4Z'/><path d='M24 129q3-6 6 0q-1 4-3 4q-2 0-3-4Z' fill='#e63946'/><path d='M70 129q3-6 6 0q-1 4-3 4q-2 0-3-4Z' fill='#ffd23f'/><path d='M84 126q3-6 6 0q-1 4-3 4q-2 0-3-4Z' fill='#d6457e'/><path d='M47 128q3-6 6 0q-1 4-3 4q-2 0-3-4Z' fill='#e63946'/></g></g></svg>` },
 };
 Object.entries(BACKS).forEach(([k, b]) => document.documentElement.style.setProperty('--svg-' + k, `url("data:image/svg+xml,${encodeURIComponent(b.svg)}")`));
-const ICONS = ['🐸','🦋','🌻','🐱','🐶','🦊','🐼','🐢','🍓','🌵','🌈','⭐','👑','🧉','🌷','🐙'];
+const ICONS = ['🐸','🐱','🐶','🦊','🐰','🐼','🐢','🦉','🦋','🐙'];
 const COLORS = ['#f48fb1','#90caf9','#ffd54f','#a5d6a7','#ce93d8','#ffab91'];
 const FELTS = { verde: ['#1f5e3b', '#174a2e', 'Feltro'], noite: ['#1d3557', '#11223a', 'Noite'], vinho: ['#6d1f3a', '#46122a', 'Vinho'],
                 terra: ['#9c5a3c', '#663722', 'Terracota'], lilas: ['#5b4b8a', '#3a3061', 'Lilás'] };
@@ -212,7 +219,9 @@ let PROFILE = Object.assign({ name: '', icon: '🐸', color: COLORS[0], felt: 'v
 function saveProfile() { try { LSP.setItem('crapo:profile', JSON.stringify(PROFILE)); } catch {} }
 function applyFelt() { const f = FELTS[PROFILE.felt] || FELTS.verde; const r = document.documentElement.style; r.setProperty('--felt', f[0]); r.setProperty('--felt2', f[1]); }
 applyFelt();
+if (!ICONS.includes(PROFILE.icon)) PROFILE.icon = ICONS[0];
 const pubProfile = p => ({ name: p.name, icon: p.icon, color: p.color, back: p.back });
+if (!BACKS[PROFILE.back]) PROFILE.back = 'monstera';
 const isRed = c => c.s === 1 || c.s === 2;
 const topc = a => a.length ? a[a.length - 1] : null;
 const cname = c => RANKS[c.r] + SUITS[c.s];
@@ -228,7 +237,7 @@ function deal(profs) {
   const players = [0, 1].map(o => {
     const d = newDeck(o);
     const pr = profs[o] || {};
-    return { back: BACKS[pr.back] ? pr.back : (o ? 'nuvens' : 'monstera'), icon: ICONS.includes(pr.icon) ? pr.icon : (o ? '🦋' : '🐸'),
+    return { back: BACKS[pr.back] ? pr.back : (o ? 'gatinho' : 'monstera'), icon: ICONS.includes(pr.icon) ? pr.icon : (o ? '🦋' : '🐸'),
              color: COLORS.includes(pr.color) ? pr.color : COLORS[o], name: String(pr.name || (o ? 'Irmã' : 'Eu')).slice(0, 14), crapo: d.splice(0, 13), tabDeal: d.splice(0, 4), hand: d, waste: [], drawn: null };
   });
   const tableau = [];
@@ -287,7 +296,7 @@ const crapoMoveExists = (st, p) => !!topc(st.players[p].crapo) && allDests().som
 function destName(st, p, d) {
   if (d.z === 'found') return 'a fundação';
   if (d.z === 'tab') return 'a fila';
-  if (d.z === 'oppCrapo') return `o monte de ${st.players[1 - p].name} 😈`;
+  if (d.z === 'oppCrapo') return `o crapô de ${st.players[1 - p].name} 😈`;
   if (d.z === 'oppWaste') return `o lixo de ${st.players[1 - p].name} 😈`;
   return 'o lixo';
 }
@@ -349,7 +358,7 @@ function apply(st, p, a) {
     }
     let why = null;
     if (foundationMoveExists(st, p)) why = 'tinha carta pra fundação';
-    else if (crapoMoveExists(st, p)) why = 'dava pra jogar do monte antes de virar a mão';
+    else if (crapoMoveExists(st, p)) why = 'dava pra jogar do crapô antes de virar a mão';
     P.drawn = P.hand.pop();
     st.violation = why ? { by: p, why } : null;
     st.last = `${P.name} virou ${cname(P.drawn)}`;
@@ -480,7 +489,7 @@ function saveAndBroadcast() {
 }
 
 function act(a) {
-  sel = null;
+  sel = null; hint = false;
   if (!state) return;
   if (isHost) {
     const err = apply(state, 0, a);
@@ -494,7 +503,7 @@ function act(a) {
 
 /* =================== interface =================== */
 let resizing = false, wonPlayed = false;
-let sel = null;          // origem selecionada {z, i?}
+let sel = null, hint = false;          // origem selecionada {z, i?}
 let lastMsgN = 0;
 let lastClick = { key: '', t: 0 };
 
@@ -506,7 +515,7 @@ function sizeCards() {
   let cw;
   if (land) {
     TW = 3.3;
-    const byW = (w - 40) / (2 * TW + 2 + 0.6 + 2 * 2.25 + 2 * 0.5);
+    const byW = (w * 0.92 - 16) / (2 * TW + 2 + 0.6 + 2 * 2.25 + 2 * 0.5);
     const byH = Math.min((h - 44) / (4 * 1.4 + 3 * 0.112), (h - 150) / 2.92);
     cw = Math.max(34, Math.min(120, byW, byH));
   } else {
@@ -523,7 +532,7 @@ function sizeCards() {
 
 function cardEl(c, faceUp = true) {
   const d = document.createElement('div');
-  d.className = `card o${c.o}` + (faceUp ? (isRed(c) ? ' red' : '') : ' back bk-' + ((state && state.players[c.o].back) || (c.o ? 'nuvens' : 'monstera')));
+  d.className = `card o${c.o}` + (faceUp ? (isRed(c) ? ' red' : '') : ' back bk-' + ((state && state.players[c.o].back) || (c.o ? 'gatinho' : 'monstera')));
   d.dataset.id = c.id;
   if (faceUp) d.innerHTML = `<div class="c1">${RANKS[c.r]}<small>${SUITS[c.s]}</small></div><div class="big">${SUITS[c.s]}</div>`;
   return d;
@@ -534,6 +543,7 @@ const same = (a, b) => a && b && key(a) === key(b);
 
 // pilha simples (monte, mão, lixo, fundação)
 function pileEl({ cards, faceUp, label, kind, count, onClick, src, dst }) {
+  const spot = src || dst;
   const p = document.createElement('div');
   p.className = 'pile';
   const slot = document.createElement('div');
@@ -546,7 +556,7 @@ function pileEl({ cards, faceUp, label, kind, count, onClick, src, dst }) {
   });
   if (label) { const l = document.createElement('div'); l.className = 'lbl k-' + (kind || label); l.textContent = label; p.appendChild(l); }
   if (count) { const n = document.createElement('div'); n.className = 'count'; n.textContent = cards.length; p.appendChild(n); }
-  if (dst && sel && legal(state, me, sel, dst)) topEl(p).classList.add('target');
+  if (spot) p.dataset.spot = key(spot);
   p.onclick = onClick;
   return p;
 }
@@ -564,11 +574,10 @@ function tabEl(i, side) {
     e.style.zIndex = k + 1;
     if (k === n - 1) {
       if (same(sel, { z: 'tab', i })) e.classList.add('sel');
-      if (sel && legal(state, me, sel, { z: 'tab', i })) e.classList.add('target');
     }
     t.appendChild(e);
   });
-  if (!n && sel && legal(state, me, sel, { z: 'tab', i })) slot.classList.add('target');
+  t.dataset.spot = key({ z: 'tab', i });
   t.onclick = () => clickSpot({ z: 'tab', i });
   return t;
 }
@@ -591,11 +600,11 @@ function clickSpot(spot) {
       // toque duplo / segundo toque: tenta fundação
       const i = state.found.findIndex((f, i) => legal(state, me, spot, { z: 'found', i }));
       if (i >= 0) return act({ t: 'move', src: spot, dst: { z: 'found', i } });
-      sel = null; render(); return;
+      sel = null; hint = false; render(); return;
     }
-    sel = spot; render(); return;
+    sel = spot; hint = false; render(); return;
   }
-  sel = null; render();
+  sel = null; hint = false; render();
 }
 
 function render() {
@@ -615,7 +624,7 @@ function render() {
   fillWho(oinfo, O);
   os.appendChild(oinfo);
   const op = document.createElement('div'); op.className = 'piles'; os.appendChild(op);
-  op.appendChild(pileEl({ cards: O.crapo, faceUp: true, label: 'monte', count: true, dst: { z: 'oppCrapo' }, onClick: () => clickSpot({ z: 'oppCrapo' }) }));
+  op.appendChild(pileEl({ cards: O.crapo, faceUp: true, label: 'crapô', kind: 'monte', count: true, dst: { z: 'oppCrapo' }, onClick: () => clickSpot({ z: 'oppCrapo' }) }));
   op.appendChild(pileEl({ cards: O.hand, faceUp: false, label: 'mão', kind: 'mao', count: true, onClick: () => {} }));
   op.appendChild(pileEl({ cards: O.waste, faceUp: true, label: 'lixo', count: true, dst: { z: 'oppWaste' }, onClick: () => clickSpot({ z: 'oppWaste' }) }));
   op.appendChild(pileEl({ cards: O.drawn ? [O.drawn] : [], faceUp: true, label: 'virada', onClick: () => {} }));
@@ -640,7 +649,7 @@ function render() {
   fillWho(minfo, P);
   ms.appendChild(minfo);
   const mp = document.createElement('div'); mp.className = 'piles'; ms.appendChild(mp);
-  mp.appendChild(pileEl({ cards: P.crapo, faceUp: true, label: 'monte', count: true, src: { z: 'crapo' }, onClick: () => clickSpot({ z: 'crapo' }) }));
+  mp.appendChild(pileEl({ cards: P.crapo, faceUp: true, label: 'crapô', kind: 'monte', count: true, src: { z: 'crapo' }, onClick: () => clickSpot({ z: 'crapo' }) }));
   mp.appendChild(pileEl({ cards: P.hand, faceUp: false, label: 'mão', kind: 'mao', count: true, onClick: () => {
     if (state.turn !== me) return toast('Calma, é a vez dela 😉');
     if (P.drawn) return toast('Jogue a carta virada ou descarte no lixo');
@@ -651,7 +660,6 @@ function render() {
     if (state.turn !== me) return;
     if (P.drawn) act({ t: 'move', src: { z: 'drawn' }, dst: { z: 'waste' } });
   } });
-  if (myTurn && P.drawn) topEl(wasteP).classList.add('target');
   mp.appendChild(wasteP);
   mp.appendChild(pileEl({ cards: P.drawn ? [P.drawn] : [], faceUp: true, label: 'virada', src: { z: 'drawn' }, onClick: () => clickSpot({ z: 'drawn' }) }));
   const acts = document.createElement('div'); acts.className = 'actions';
@@ -664,6 +672,14 @@ function render() {
     pb.onclick = () => act({ t: 'pass' }); acts.appendChild(pb);
   }
   ms.appendChild(acts);
+
+  // 💡 dica (só quando pedida)
+  if (hint && myTurn && state.winner == null) {
+    const mark = k => { const el = document.querySelector(`#game [data-spot="${k}"]`); if (!el) return; const cs = el.querySelectorAll('.card'); (cs.length ? cs[cs.length - 1] : el.querySelector('.slot')).classList.add('target'); };
+    if (sel) [...allDests(), { z: 'waste' }].forEach(d => legal(state, me, sel, d) && mark(key(d)));
+    else sources(state, me).forEach(s => allDests().some(d => legal(state, me, s, d)) && mark(key(s)));
+  }
+  $('hintBtn').classList.toggle('hidden', !myTurn || state.winner != null);
 
   // status
   let st = state.last || '';
@@ -828,6 +844,11 @@ function buildTray() {
   mu.onclick = () => { MUTED = !MUTED; MUTED ? LSP.setItem('crapo:muted', '1') : LSP.removeItem('crapo:muted'); buildTray(); };
   t.appendChild(mu);
 }
+$('hintBtn').onclick = e => {
+  e.stopPropagation(); if (!state || state.turn !== me) return;
+  hint = true; render();
+  if (!document.querySelector('#game .target')) toast(sel ? 'Essa carta não tem pra onde ir' : (state.players[me].drawn ? 'Nenhuma jogada: descarte no lixo' : 'Nenhuma jogada: vire a mão'));
+};
 $('reactBtn').onclick = e => { e.stopPropagation(); const t = $('tray'); if (t.classList.contains('hidden')) { buildTray(); t.classList.remove('hidden'); } else t.classList.add('hidden'); };
 document.addEventListener('click', e => { const t = $('tray'); if (!t.classList.contains('hidden') && !t.contains(e.target) && e.target !== $('reactBtn')) t.classList.add('hidden'); });
 
@@ -840,7 +861,7 @@ function botWillCall() { // decide uma vez por jogada se o robô percebe
 function startDemo(name) {
   DEMO = true; isHost = true; me = 0; room = 'demo';
   link = { send() {} };
-  state = deal([pubProfile(PROFILE), { name: 'Robô', icon: '🐙', color: '#90caf9', back: PROFILE.back === 'nuvens' ? 'delft' : 'nuvens' }]);
+  state = deal([pubProfile(PROFILE), { name: 'Robô', icon: '🐙', color: '#90caf9', back: PROFILE.back === 'gatinho' ? 'holanda' : 'gatinho' }]);
   setConn(true, 'simulação');
   showGame(); render();
 }
@@ -933,6 +954,9 @@ $('goBtn').onclick = () => {
 $('demoBtn').onclick = () => { PROFILE.name = $('nameIn').value.trim() || 'Eu'; saveProfile(); startDemo(PROFILE.name); };
 if (room) $('demoRow').classList.add('hidden');
 if (params.has('demo')) startDemo(store.get('name') || 'Eu');
+const goHome = () => { location.href = location.pathname + (LOCAL ? '?local=1' : ''); };
+$('backBtn').onclick = goHome;
+$('leaveBtn').onclick = () => { if (DEMO || confirm('Sair da sala? Dá pra voltar depois pelo mesmo link.')) goHome(); };
 $('copyBtn').onclick = async () => {
   try { await navigator.clipboard.writeText(roomLink()); toast('Link copiado! 📋'); }
   catch { prompt('Copie o link:', roomLink()); }
