@@ -20,7 +20,17 @@
   input { font: inherit; padding: 10px 12px; border-radius: 10px; border: 0; width: 100%; }
 
   /* ---------- lobby ---------- */
-  #lobby { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 20; }
+  #lobby, #help { position: fixed; inset: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; z-index: 20; }
+  .screen { min-height: 100%; display: flex; flex-direction: column; align-items: center; padding: 6px 12px 28px; }
+  .screen > .panel { margin: auto 0; }
+  .topbar { width: 100%; max-width: 420px; min-height: 44px; display: flex; align-items: center; }
+  .back { background: rgba(0,0,0,.3); color: #fff; padding: 8px 14px; font-size: 15px; }
+  .panel h2 { margin: 0 0 8px; font-size: 24px; }
+  .namerow { display: flex; gap: 10px; align-items: center; }
+  .avatar.big { width: 46px; height: 46px; font-size: 26px; padding: 0; cursor: pointer; }
+  #modal { position: fixed; inset: 0; background: rgba(0,0,0,.65); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 60; }
+  #modal p { margin-bottom: 18px; }
+  #gameBack { position: fixed; top: 6px; left: 8px; background: rgba(0,0,0,.25); color: #fff; padding: 4px 12px; font-size: 16px; z-index: 30; }
   .panel { background: rgba(0,0,0,.35); border-radius: 18px; padding: 24px; width: 100%; max-width: 380px; text-align: center; }
   .panel h1 { margin: 0 0 4px; font-size: 34px; letter-spacing: 1px; }
   .panel p { opacity: .85; margin: 8px 0 16px; line-height: 1.4; }
@@ -28,7 +38,7 @@
   .panel .row > * { flex: 1; }
   .link-box { background: rgba(255,255,255,.12); padding: 10px; border-radius: 10px; word-break: break-all; font-size: 13px; margin: 12px 0; }
   .hidden { display: none !important; }
-  #lobby .panel { max-height: 94vh; overflow: auto; }
+  input { font-size: 16px; }
   .ped h4 { margin: 14px 0 6px; font-size: 13px; text-transform: uppercase; letter-spacing: 1px; opacity: .75; text-align: left; }
   .opts { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-start; }
   .opts button { background: rgba(255,255,255,.1); padding: 0; border-radius: 10px; color: #fff; border: 2px solid transparent; }
@@ -43,7 +53,7 @@
   .pinfo .who { display: inline-flex; align-items: center; gap: 6px; }
   #hintBtn { position: fixed; top: 6px; right: 96px; background: rgba(0,0,0,.25); color: #fff; padding: 4px 9px; font-size: 16px; z-index: 30; }
   #reactBtn { position: fixed; top: 6px; right: 52px; background: rgba(0,0,0,.25); color: #fff; padding: 4px 9px; font-size: 16px; z-index: 30; }
-  #tray { position: fixed; left: 50%; bottom: 10px; transform: translateX(-50%); width: min(96vw, 460px); max-height: 70vh; overflow: auto;
+  #tray { position: fixed; left: 50%; bottom: 10px; transform: translateX(-50%); width: min(96vw, 460px); max-height: 80%; overflow: auto;
     background: rgba(20,20,20,.92); border-radius: 16px; padding: 12px; z-index: 44; box-shadow: 0 6px 30px #000a; }
   #tray h4 { margin: 8px 0 6px; font-size: 12px; text-transform: uppercase; letter-spacing: 1px; opacity: .7; }
   #tray .em { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; }
@@ -58,18 +68,19 @@
 
   /* ---------- game ---------- */
   body { touch-action: manipulation; }
-  #game { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: space-evenly; padding: 14px 6px 8px; }
+  #game { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: space-evenly; padding: 44px 6px 8px; overflow: auto; }
   .side { display: flex; align-items: center; gap: 10px; width: 100%; justify-content: center; }
-  .piles { display: flex; gap: calc(var(--cw) * .26); }
+  .piles { display: flex; gap: calc(var(--cw) * .3); padding-bottom: 22px; }
+  body.land .piles { padding-bottom: 0; }
   body:not(.land) .side { flex-wrap: wrap; row-gap: 4px; }
   body:not(.land) .pinfo { flex-basis: 100%; display: flex; gap: 8px; align-items: center; justify-content: center; min-width: 0; }
   body:not(.land) .pinfo .turn { margin-top: 0; }
   body:not(.land) #mySide .actions { flex-direction: row; }
   /* tela deitada (computador / celular de lado): jogadoras nas laterais */
-  body.land #game { flex-direction: row; justify-content: center; align-items: center; gap: calc(var(--cw) * .5); padding: 12px 4vw 28px; }
+  body.land #game { flex-direction: row; justify-content: center; align-items: center; gap: calc(var(--cw) * .5); padding: 40px 4vw 28px; }
   body.land .side { width: calc(var(--cw) * 2.25 + 4px); flex: none; }
   body.land .side { flex-direction: column; width: auto; gap: 12px; }
-  body.land .piles { display: grid; grid-template-columns: repeat(2, var(--cw)); column-gap: calc(var(--cw) * .25); row-gap: calc(var(--cw) * .12 + 26px); }
+  body.land .piles { display: grid; grid-template-columns: repeat(2, var(--cw)); column-gap: calc(var(--cw) * .25); row-gap: calc(var(--cw) * .12 + 32px); }
   body.land .actions { margin-top: 22px; }
   body.land .pinfo { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 4px; }
   body.land #status { position: fixed; left: 0; right: 0; bottom: 6px; margin: 0 auto; }
@@ -78,8 +89,8 @@
   .pinfo .turn { display: inline-block; margin-top: 2px; background: #ffd54f; color: #3e2723; border-radius: 6px; padding: 1px 6px; font-weight: 800; font-size: 11px; }
   .pile { position: relative; width: var(--cw); height: var(--ch); border-radius: calc(var(--cw) * .1); flex: none; }
   .slot { border: 2px dashed rgba(255,255,255,.25); }
-  .pile .lbl { position: absolute; top: calc(100% + 5px); left: 50%; transform: translateX(-50%); font-size: 11px; font-weight: 800; white-space: nowrap;
-    padding: 1px 8px; border-radius: 9px; color: #1b1b1b; letter-spacing: .3px; }
+  .pile .lbl { position: absolute; top: calc(100% + 5px); left: 50%; transform: translateX(-50%); font-size: clamp(9px, calc(var(--cw) * .2), 12px); font-weight: 800; white-space: nowrap;
+    padding: 1px clamp(4px, calc(var(--cw) * .1), 8px); border-radius: 9px; color: #1b1b1b; letter-spacing: .3px; }
   .lbl.k-monte { background: #ffd54f; } .lbl.k-mao { background: #e1bee7; } .lbl.k-lixo { background: #cfd8dc; }
   .card.fresh { transform: rotate(6deg) translate(3px, -2px); box-shadow: 0 3px 8px rgba(0,0,0,.5); }
   .card.fresh.sel { transform: rotate(6deg) translate(3px, -6px); }
@@ -130,35 +141,49 @@
   #toast { white-space: pre-line; }
   #toast.big { font-size: 26px; color: #ffd54f; }
   #winner h1 { font-size: 28px; }
-  #winner { position: fixed; inset: 0; background: rgba(0,0,0,.6); display: flex; align-items: center; justify-content: center; z-index: 35; }
+  #winner { position: fixed; inset: 0; padding: 16px; background: rgba(0,0,0,.6); display: flex; align-items: center; justify-content: center; z-index: 35; }
   .confetti { position: fixed; top: -20px; width: 10px; height: 14px; z-index: 36; animation: fall linear forwards; pointer-events: none; }
   @keyframes fall { to { transform: translateY(110vh) rotate(720deg); } }
-  #help { position: fixed; inset: 0; background: rgba(0,0,0,.7); display: flex; align-items: center; justify-content: center; z-index: 45; padding: 16px; }
-  #help .panel { text-align: left; max-height: 90vh; overflow: auto; font-size: 14px; }
+  #help { background: rgba(0,0,0,.75); z-index: 45; }
+  #help .panel { text-align: left; font-size: 14px; }
   #help li { margin-bottom: 6px; }
 </style>
 </head>
 <body>
 
 <div id="lobby">
-  <div class="panel">
-    <h1>🃏 Crapô</h1>
-    <div id="lobbyStart">
-      <p>Só pra nós duas. Coloque seu nome:</p>
-      <input id="nameIn" maxlength="14" placeholder="Seu nome">
-      <div class="ped" id="profLobby"></div>
+  <div class="screen" id="scrHome">
+    <div class="topbar"><button class="back hidden" id="homeBack">← Voltar</button></div>
+    <div class="panel">
+      <h1>🃏 Crapô</h1>
+      <p id="homeMsg">Só pra nós duas. Coloque seu nome:</p>
+      <div class="namerow"><button class="avatar big" id="homeAvatar" title="Personalizar"></button><input id="nameIn" maxlength="14" placeholder="Seu nome"></div>
       <div class="row"><button class="btn" id="goBtn">Criar sala</button></div>
+      <div class="row"><button class="btn ghost" id="profBtn">🎨 Personalizar (ícone, cor, fundo, verso)</button></div>
       <div class="row" id="demoRow"><button class="btn ghost" id="demoBtn">Simular partida (contra o robô)</button></div>
     </div>
-    <div id="lobbyWait" class="hidden">
+  </div>
+  <div class="screen hidden" id="scrProf">
+    <div class="topbar"><button class="back" id="profBack">← Voltar</button></div>
+    <div class="panel">
+      <h2>Personalizar</h2>
+      <div class="ped" id="profLobby"></div>
+      <div class="row"><button class="btn" id="profOk">Pronto</button></div>
+    </div>
+  </div>
+  <div class="screen hidden" id="scrWait">
+    <div class="topbar"><button class="back" id="backBtn">← Voltar</button></div>
+    <div class="panel">
+      <h2>Sala criada!</h2>
       <p>Mande esse link pra sua irmã:</p>
       <div class="link-box" id="linkBox"></div>
-      <div class="row">
-        <button class="btn" id="copyBtn">Copiar link</button>
-      </div>
-      <div class="row"><button class="btn ghost" id="backBtn">← Voltar</button></div>
+      <div class="row"><button class="btn" id="copyBtn">Copiar link</button></div>
       <p id="waitMsg" style="margin-top:16px">Esperando ela entrar… ⏳</p>
     </div>
+  </div>
+  <div class="screen hidden" id="scrConn">
+    <div class="topbar"><button class="back" id="connBack">← Voltar</button></div>
+    <div class="panel"><h2>Conectando… ⏳</h2><p>Se demorar, confira se sua irmã está com a sala aberta.</p></div>
   </div>
 </div>
 
@@ -171,13 +196,16 @@
   </div>
 </div>
 <div id="conn"></div>
+<button id="gameBack" class="hidden">←</button>
 <button id="menuBtn" class="hidden">☰</button>
 <button id="reactBtn" class="hidden">😊</button>
 <button id="hintBtn" class="hidden" title="Dica">💡</button>
 <div id="tray" class="hidden"></div>
 <div id="toast"></div>
-<div id="winner" class="hidden"><div class="panel"><h1 id="winTxt"></h1><p>Mais uma?</p><button class="btn" id="againBtn">Jogar de novo</button></div></div>
-<div id="help" class="hidden"><div class="panel">
+<div id="winner" class="hidden"><div class="panel"><h1 id="winTxt"></h1><p>Mais uma?</p><button class="btn" id="againBtn">Jogar de novo</button><div class="row"><button class="btn ghost" id="winHome">← Voltar ao início</button></div></div></div>
+<div id="help" class="hidden"><div class="screen">
+  <div class="topbar"><button class="back" id="helpBack">← Voltar</button></div>
+  <div class="panel">
   <h3 style="margin-top:0">Regras rapidinhas</h3>
   <ul style="padding-left:18px">
     <li><b>Objetivo:</b> ser a primeira a se livrar do seu <b>crapô</b> (o monte de 13 cartas), da <b>mão</b> e do <b>descarte</b>.</li>
@@ -192,12 +220,17 @@
   <h3>Seu perfil</h3>
   <div class="ped" id="profMenu"></div>
   <div class="row" style="display:flex;gap:8px">
-    <button class="btn" onclick="document.getElementById('help').classList.add('hidden')">Bora!</button>
+    <button class="btn" id="helpOk">Bora!</button>
     <button class="btn ghost" id="restartBtn">Reiniciar partida</button>
   </div>
   <div class="row" style="display:flex;gap:8px;margin-top:8px">
-    <button class="btn ghost" id="leaveBtn">← Sair da sala</button>
+    <button class="btn ghost" id="leaveBtn">← Sair da partida</button>
   </div>
+  </div>
+</div></div>
+<div id="modal" class="hidden"><div class="panel">
+  <h2 id="modalTitle"></h2><p id="modalText"></p>
+  <div class="row"><button class="btn ghost" id="modalNo">Cancelar</button><button class="btn" id="modalYes">Sim</button></div>
 </div></div>
 
 <script>/*PEERJS*/</script>
@@ -511,23 +544,25 @@ let lastMsgN = 0;
 let lastClick = { key: '', t: 0 };
 
 let CW = 60, TW = 2.7;
+let fitScale = 1;
 function sizeCards() {
-  const w = window.innerWidth, h = window.innerHeight;
+  const vv = window.visualViewport;
+  const w = Math.min(window.innerWidth, vv ? vv.width : 1e9), h = Math.min(window.innerHeight, vv ? vv.height : 1e9);
   const land = w > h * 1.15;
   document.body.classList.toggle('land', land);
   let cw;
   if (land) {
     TW = 3.3;
     const byW = (w * 0.92 - 16) / (2 * TW + 2 + 0.6 + 2 * 2.25 + 2 * 0.5);
-    const byH = Math.min((h - 44) / (4 * 1.4 + 3 * 0.112), (h - 150) / 2.92);
-    cw = Math.max(34, Math.min(120, byW, byH));
+    const byH = Math.min((h - 72) / (4 * 1.4 + 3 * 0.112), (h - 180) / 2.92);
+    cw = Math.min(120, byW, byH) * fitScale;
   } else {
     TW = 2.7;
     const byW = (w - 12) / (2 * TW + 2 + 0.12 * 3 + 0.2);
-    const byH = (h - 190) / (1.4 * 6 + 0.08 * 3 + 0.6);
-    cw = Math.max(34, Math.min(90, byW, byH));
+    const byH = (h - 220) / (1.4 * 6 + 0.08 * 3 + 0.6);
+    cw = Math.min(90, byW, byH) * fitScale;
   }
-  CW = cw;
+  cw = Math.max(26, cw); CW = cw;
   const r = document.documentElement.style;
   r.setProperty('--cw', cw + 'px'); r.setProperty('--ch', cw * 1.4 + 'px'); r.setProperty('--tw', cw * TW + 'px');
   return cw;
@@ -716,6 +751,9 @@ function render() {
     e.animate([{ transform: `translate(${dx}px,${dy}px)` }, { transform: 'translate(0,0)' }], { duration: 280, easing: 'cubic-bezier(.2,.8,.3,1)' })
       .onfinish = () => { e.style.zIndex = z; };
   });
+  // se ainda não coube na tela, diminui as cartas um pouco e redesenha
+  const gm = $('game');
+  if ((gm.scrollHeight > gm.clientHeight + 2 || gm.scrollWidth > gm.clientWidth + 2) && fitScale > 0.55) { fitScale *= 0.93; return render(); }
   if (moved) tick();
   if (state.winner != null && state.winner === me && !wonPlayed) { wonPlayed = true; playSound('palmas'); }
   if (state.winner == null) wonPlayed = false;
@@ -737,7 +775,7 @@ function confetti() {
   }
 }
 function showGame() {
-  $('lobby').classList.add('hidden'); $('game').classList.remove('hidden'); $('menuBtn').classList.remove('hidden'); $('reactBtn').classList.remove('hidden');
+  $('lobby').classList.add('hidden'); $('game').classList.remove('hidden'); $('menuBtn').classList.remove('hidden'); $('reactBtn').classList.remove('hidden'); $('gameBack').classList.remove('hidden');
 }
 
 /* =================== perfil =================== */
@@ -833,7 +871,8 @@ function showReaction(p, r) {
   document.body.appendChild(el); setTimeout(() => el.remove(), 2700);
 }
 function buildTray() {
-  const t = $('tray'); t.innerHTML = '';
+  const t = $('tray'); t.innerHTML = '<button class="back" style="float:right;padding:4px 10px" id="trayClose">✕</button>';
+  setTimeout(() => { const c = $('trayClose'); if (c) c.onclick = () => t.classList.add('hidden'); });
   const add = (title, cls) => { const h = document.createElement('h4'); h.textContent = title; t.appendChild(h); const d = document.createElement('div'); d.className = cls; t.appendChild(d); return d; };
   const send = r => { t.classList.add('hidden'); sendReaction(r); };
   const em = add('Emojis', 'em');
@@ -903,25 +942,18 @@ function botTick() {
 }
 
 /* =================== início =================== */
+const goHome = () => { location.href = location.pathname + (LOCAL ? '?local=1' : ''); };
 function roomLink() { return location.origin + location.pathname + '?sala=' + room + (LOCAL ? '&local=1' : ''); }
 
 $('nameIn').value = PROFILE.name || store.get('name') || '';
 buildProfileEditor($('profLobby'));
 function renderBackPick() { buildProfileEditor($('profMenu')); }
-function oldBackPick() {
-  const bp = $('backPick'); bp.innerHTML = '';
-  const cur = state ? state.players[me].back : null;
-  Object.entries(BACKS).forEach(([k, b]) => {
-    const btn = document.createElement('button'); btn.className = k === cur ? 'on' : '';
-    btn.innerHTML = `<div class="mini bk-${k}"></div>`; btn.appendChild(document.createTextNode(b.nome));
-    btn.onclick = () => { if (!state) return; act({ t: 'back', v: k }); if (!isHost) state.players[me].back = k; renderBackPick(); render(); };
-    bp.appendChild(btn);
-  });
-}
 $('menuBtn').onclick = () => { renderBackPick(); $('help').classList.remove('hidden'); };
 $('againBtn').onclick = () => act({ t: 'restart' });
-$('restartBtn').onclick = () => { if (confirm('Começar uma partida nova?')) { $('help').classList.add('hidden'); act({ t: 'restart' }); } };
-window.addEventListener('resize', () => { resizing = true; render(); resizing = false; });
+$('restartBtn').onclick = () => { $('help').classList.add('hidden'); askModal('Reiniciar a partida?', 'As cartas vão ser embaralhadas de novo pras duas.', 'Reiniciar', () => act({ t: 'restart' })); };
+const onResize = () => { fitScale = 1; resizing = true; render(); resizing = false; };
+window.addEventListener('resize', onResize);
+if (window.visualViewport) visualViewport.addEventListener('resize', onResize);
 
 const hostedRooms = store.get('hosted') || [];
 if (room && hostedRooms.includes(room)) {
@@ -932,19 +964,33 @@ if (room && hostedRooms.includes(room)) {
   else showWait();
 } else if (room) {
   $('goBtn').textContent = 'Entrar na sala';
-  $('lobbyStart').querySelector('p').textContent = 'Sua irmã chamou você pra jogar! Coloque seu nome:';
+  $('homeMsg').textContent = 'Sua irmã chamou você pra jogar! Coloque seu nome:';
+  $('homeBack').classList.remove('hidden');
+} else if (history.length > 1 && document.referrer) {
+  $('homeBack').classList.remove('hidden');
 }
 
-function showWait() {
-  $('lobbyStart').classList.add('hidden'); $('lobbyWait').classList.remove('hidden');
-  $('linkBox').textContent = roomLink();
+function showScreen(id) {
+  ['scrHome', 'scrProf', 'scrWait', 'scrConn'].forEach(x => $(x).classList.toggle('hidden', x !== id));
+  $('lobby').scrollTop = 0;
 }
+function showWait() { showScreen('scrWait'); $('linkBox').textContent = roomLink(); }
+function refreshHomeAvatar() { const a = $('homeAvatar'); a.textContent = PROFILE.icon; a.style.setProperty('--pc', PROFILE.color); }
+function askModal(title, text, yesLabel, onYes) {
+  $('modalTitle').textContent = title; $('modalText').textContent = text; $('modalYes').textContent = yesLabel;
+  $('modalYes').onclick = () => { $('modal').classList.add('hidden'); onYes(); };
+  $('modal').classList.remove('hidden');
+}
+$('modalNo').onclick = () => $('modal').classList.add('hidden');
+$('modal').onclick = e => { if (e.target === $('modal')) $('modal').classList.add('hidden'); };
+const confirmLeave = () => askModal(DEMO ? 'Sair da simulação?' : 'Sair da partida?',
+  DEMO ? 'A partida contra o robô vai ser encerrada.' : 'A partida fica salva: dá pra voltar depois pelo mesmo link.', 'Sair', goHome);
 
 $('goBtn').onclick = () => {
   const name = $('nameIn').value.trim() || (room ? 'Irmã' : 'Eu');
   store.set('name', name); PROFILE.name = name; saveProfile();
   if (room) {
-    $('lobbyStart').innerHTML = '<p>Conectando… ⏳</p>';
+    showScreen('scrConn');
     joinRoom();
   } else {
     room = Math.random().toString(36).slice(2, 8);
@@ -957,9 +1003,16 @@ $('goBtn').onclick = () => {
 $('demoBtn').onclick = () => { PROFILE.name = $('nameIn').value.trim() || 'Eu'; saveProfile(); startDemo(PROFILE.name); };
 if (room) $('demoRow').classList.add('hidden');
 if (params.has('demo')) startDemo(store.get('name') || 'Eu');
-const goHome = () => { location.href = location.pathname + (LOCAL ? '?local=1' : ''); };
 $('backBtn').onclick = goHome;
-$('leaveBtn').onclick = () => { if (DEMO || confirm('Sair da sala? Dá pra voltar depois pelo mesmo link.')) goHome(); };
+$('connBack').onclick = goHome;
+$('homeBack').onclick = () => { if (room) goHome(); else history.back(); };
+$('profBtn').onclick = $('homeAvatar').onclick = () => { buildProfileEditor($('profLobby')); showScreen('scrProf'); };
+$('profBack').onclick = $('profOk').onclick = () => { refreshHomeAvatar(); showScreen('scrHome'); };
+$('gameBack').onclick = confirmLeave;
+$('leaveBtn').onclick = () => { $('help').classList.add('hidden'); confirmLeave(); };
+$('helpBack').onclick = $('helpOk').onclick = () => $('help').classList.add('hidden');
+$('winHome').onclick = goHome;
+refreshHomeAvatar();
 $('copyBtn').onclick = async () => {
   try { await navigator.clipboard.writeText(roomLink()); toast('Link copiado! 📋'); }
   catch { prompt('Copie o link:', roomLink()); }

@@ -8,6 +8,10 @@ Simulação contra robô: https://natbandeira.github.io/crapo/?demo
 - **Nunca mexer no repositório `natbandeira/pode-falar`.** Ele não tem nada a ver com o jogo.
 - Escrever em português e usar **"você/seu/sua"**, nunca "tu/teu/tua".
 - Explicar as coisas de forma simples, sem termos técnicos.
+- **Toda tela tem botão de voltar.** Dentro de uma partida, sair sempre pede confirmação num modal
+  (nunca usar `confirm()`/`alert()` do navegador).
+- **Celular primeiro:** tudo tem que caber na tela; telas de menu precisam rolar. Testar em
+  iPhone SE (320×568), celular deitado e tela baixinha antes de publicar.
 - Publicar direto na `main` (o Pages lê de lá; leva 1 ou 2 min pra atualizar).
 
 ## Arquivos
@@ -28,6 +32,11 @@ Simulação contra robô: https://natbandeira.github.io/crapo/?demo
   pode levar um **CRAPÔ!** da outra (o jogo detecta, mas não avisa: a outra precisa apertar o botão).
 - Sem dicas automáticas: só a 💡 lâmpada mostra jogadas, quando a pessoa toca nela.
 - Layout: tela em pé = jogadoras em cima e embaixo; tela deitada/computador = jogadoras nas laterais.
+
+## Telas
+- Início (nome + Criar sala / Personalizar / Simular) → Personalizar → Sala criada (link) → Conectando.
+- No jogo: ← (sair, com confirmação), 💡 dica, 😊 reações, ☰ regras e perfil.
+- As cartas diminuem sozinhas se não couberem na tela (`fitScale`).
 
 ## Personalização (perfil)
 - Ícone: só bichos (10 opções). Cor: pinta o nome, o anel do ícone e os balões de reação.
