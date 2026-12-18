@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Crapô das Irmãs</title>
+<style>
+  :root { --cw: 60px; --ch: 84px; --felt: #1f5e3b; --felt2: #174a2e; --p0: #c2185b; --p1: #1565c0; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: radial-gradient(ellipse at center, var(--felt) 0%, var(--felt2) 100%);
+    color: #fff; overflow: hidden; user-select: none; -webkit-user-select: none;
+  }
+  button { font: inherit; cursor: pointer; border: 0; border-radius: 10px; padding: 10px 16px; font-weight: 700; }
+  .btn { background: #ffd54f; color: #3e2723; box-shadow: 0 3px 0 #c8a415; }
+  .btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #c8a415; }
+  .btn.ghost { background: rgba(255,255,255,.15); color: #fff; box-shadow: none; }
+  input { font: inherit; padding: 10px 12px; border-radius: 10px; border: 0; width: 100%; }
+
+  /* ---------- lobby ---------- */
+  #lobby { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 20; }
+  .panel { background: rgba(0,0,0,.35); border-radius: 18px; padding: 24px; width: 100%; max-width: 380px; text-align: center; }
+  .panel h1 { margin: 0 0 4px; font-size: 34px; letter-spacing: 1px; }
+  .panel p { opacity: .85; margin: 8px 0 16px; line-height: 1.4; }
+  .panel .row { display: flex; gap: 8px; margin-top: 12px; }
+  .panel .row > * { flex: 1; }
+  .link-box { background: rgba(255,255,255,.12); padding: 10px; border-radius: 10px; word-break: break-all; font-size: 13px; margin: 12px 0; }
+  .hidden { display: none !important; }
+
+  /* ---------- game ---------- */
+  #game { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 6px 6px 8px; }
+  .side { display: flex; align-items: center; gap: 8px; width: 100%; justify-content: center; }
+  .pinfo { font-size: 13px; line-height: 1.25; min-width: 70px; }
+  .pinfo .nm { font-weight: 800; font-size: 15px; }
+  .pinfo .turn { display: inline-block; margin-top: 2px; background: #ffd54f; color: #3e2723; border-radius: 6px; padding: 1px 6px; font-weight: 800; font-size: 11px; }
+  .pile { position: relative; width: var(--cw); height: var(--ch); border-radius: calc(var(--cw) * .1); flex: none; }
+  .slot { border: 2px dashed rgba(255,255,255,.25); }
+  .pile .lbl { position: absolute; bottom: -15px; left: 0; right: 0; text-align: center; font-size: 10px; opacity: .7; white-space: nowrap; }
+  .count { position: absolute; top: -7px; right: -7px; background: #000a; border-radius: 9px; font-size: 11px; padding: 1px 6px; z-index: 50; font-weight: 700; }
+  #board { display: flex; flex-direction: column; gap: calc(var(--ch) * .08); }
+  .brow { display: flex; align-items: center; gap: calc(var(--cw) * .12); }
+  .tab { position: relative; width: calc(var(--cw) * 2.7); height: var(--ch); }
+  .tab .slot { position: absolute; top: 0; width: var(--cw); height: var(--ch); border-radius: calc(var(--cw) * .1); }
+  .tab.L .slot { right: 0; } .tab.R .slot { left: 0; }
+
+  .card {
+    position: absolute; top: 0; left: 0; width: var(--cw); height: var(--ch);
+    border-radius: calc(var(--cw) * .1); background: #fffdf7; color: #222;
+    box-shadow: 0 1px 3px rgba(0,0,0,.45); cursor: pointer;
+    font-weight: 800; overflow: hidden; will-change: transform;
+  }
+  .card.red { color: #d32f2f; }
+  .card .c1 { position: absolute; top: 3%; left: 7%; font-size: calc(var(--cw) * .28); line-height: 1; text-align: center; }
+  .card .c1 small { display: block; font-size: calc(var(--cw) * .24); }
+  .card .big { position: absolute; right: 6%; bottom: 3%; font-size: calc(var(--cw) * .55); line-height: 1; }
+  .card .own { position: absolute; right: 0; top: 0; width: 22%; height: 9%; border-bottom-left-radius: 6px; }
+  .card.o0 .own { background: var(--p0); } .card.o1 .own { background: var(--p1); }
+  .card.back { background: repeating-linear-gradient(45deg, rgba(255,255,255,.18) 0 4px, transparent 4px 8px), var(--bk); border: 3px solid #fff; }
+  .card.back.o0 { --bk: var(--p0); } .card.back.o1 { --bk: var(--p1); }
+  .card.back > * { display: none; }
+  .card.sel { outline: 3px solid #ffd54f; outline-offset: 1px; box-shadow: 0 0 16px #ffd54f; transform: translateY(-4px); }
+  .target { outline: 3px solid #69f0ae !important; outline-offset: 1px; box-shadow: 0 0 14px #69f0ae !important; }
+  .drawnslot { position: relative; }
+  .actions { display: flex; flex-direction: column; gap: 6px; align-items: stretch; min-width: 74px; }
+  .actions button { padding: 8px 10px; font-size: 13px; }
+  #crapoBtn { background: #ff5252; color: #fff; box-shadow: 0 3px 0 #b71c1c; font-size: 15px; }
+  #crapoBtn:active { transform: translateY(2px); }
+  #status { margin-top: 18px; font-size: 12px; opacity: .85; text-align: center; min-height: 16px; max-width: 95vw; }
+  #conn { position: fixed; bottom: 2px; right: 6px; font-size: 11px; opacity: .8; z-index: 30; }
+  #conn.bad { color: #ff8a80; opacity: 1; font-weight: 700; }
+  #menuBtn { position: fixed; top: 4px; right: 6px; background: rgba(0,0,0,.25); color: #fff; padding: 4px 9px; font-size: 13px; z-index: 30; }
+
+  #toast {
+    position: fixed; left: 50%; top: 45%; transform: translate(-50%, -50%) scale(.6); opacity: 0;
+    background: rgba(0,0,0,.8); padding: 14px 22px; border-radius: 14px; font-size: 20px; font-weight: 800;
+    pointer-events: none; transition: all .25s; z-index: 40; text-align: center; max-width: 90vw;
+  }
+  #toast.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  #toast { white-space: pre-line; }
+  #toast.big { font-size: 26px; color: #ffd54f; }
+  #winner { position: fixed; inset: 0; background: rgba(0,0,0,.6); display: flex; align-items: center; justify-content: center; z-index: 35; }
+  .confetti { position: fixed; top: -20px; width: 10px; height: 14px; z-index: 36; animation: fall linear forwards; pointer-events: none; }
+  @keyframes fall { to { transform: translateY(110vh) rotate(720deg); } }
+  #help { position: fixed; inset: 0; background: rgba(0,0,0,.7); display: flex; align-items: center; justify-content: center; z-index: 45; padding: 16px; }
+  #help .panel { text-align: left; max-height: 90vh; overflow: auto; font-size: 14px; }
+  #help li { margin-bottom: 6px; }
+</style>
+</head>
+<body>
+
+<div id="lobby">
+  <div class="panel">
+    <h1>🃏 Crapô</h1>
+    <div id="lobbyStart">
+      <p>Só pra nós duas. Coloca teu nome:</p>
+      <input id="nameIn" maxlength="14" placeholder="Seu nome">
+      <div class="row"><button class="btn" id="goBtn">Criar sala</button></div>
+    </div>
+    <div id="lobbyWait" class="hidden">
+      <p>Manda esse link pra tua irmã:</p>
+      <div class="link-box" id="linkBox"></div>
+      <div class="row">
+        <button class="btn" id="copyBtn">Copiar link</button>
+        <button class="btn ghost" id="waBtn">WhatsApp</button>
+      </div>
+      <p id="waitMsg" style="margin-top:16px">Esperando ela entrar… ⏳</p>
+    </div>
+  </div>
+</div>
+
+<div id="game" class="hidden">
+  <div class="side" id="oppSide"></div>
+  <div id="board"></div>
+  <div style="width:100%">
+    <div class="side" id="mySide"></div>
+    <div id="status"></div>
+  </div>
+</div>
+<div id="conn"></div>
+<button id="menuBtn" class="hidden">☰</button>
+<div id="toast"></div>
+<div id="winner" class="hidden"><div class="panel"><h1 id="winTxt"></h1><p>Mais uma?</p><button class="btn" id="againBtn">Jogar de novo</button></div></div>
+<div id="help" class="hidden"><div class="panel">
+  <h3 style="margin-top:0">Regras rapidinhas</h3>
+  <ul style="padding-left:18px">
+    <li><b>Objetivo:</b> ser a primeira a se livrar do teu <b>monte</b> (crapô, 13 cartas), da <b>mão</b> e do <b>lixo</b>.</li>
+    <li><b>Centro:</b> as 8 fundações sobem do Ás ao Rei, mesmo naipe.</li>
+    <li><b>Laterais (8 filas):</b> desce alternando cor (preto em vermelho). Fila vazia aceita qualquer carta. Só a carta de fora mexe.</li>
+    <li><b>Carregar a outra:</b> pode jogar carta no monte ou no lixo dela se for do <b>mesmo naipe</b> e <b>uma acima ou abaixo</b>.</li>
+    <li><b>Tua vez:</b> mexe à vontade. Depois toca na tua <b>mão</b> pra virar uma carta. Se der, joga ela e vira outra. Quando não quiser/puder mais, toca no teu <b>lixo</b> pra descartar — aí passa a vez.</li>
+    <li><b>Prioridade:</b> se dá pra subir carta na fundação, tem que subir antes de qualquer outra jogada. E tem que jogar do monte antes de virar a mão.</li>
+    <li><b>CRAPÔ!</b> Se a outra furar a prioridade, aperta o botão <b>CRAPÔ!</b> na hora: a vez passa pra ti. Se apertar errado, é alarme falso 😅</li>
+    <li><b>Como jogar aqui:</b> toca numa carta pra selecionar (os lugares possíveis ficam verdes) e toca no destino. Toque duplo manda direto pra fundação.</li>
+  </ul>
+  <div class="row" style="display:flex;gap:8px">
+    <button class="btn" onclick="document.getElementById('help').classList.add('hidden')">Bora!</button>
+    <button class="btn ghost" id="restartBtn">Reiniciar partida</button>
+  </div>
+</div></div>
+
+<script>/*PEERJS*/</script>
+<script>
+"use strict";
+/* =================== regras =================== */
+const SUITS = ['♠','♥','♦','♣'];
+const RANKS = ['','A','2','3','4','5','6','7','8','9','10','J','Q','K'];
+const isRed = c => c.s === 1 || c.s === 2;
+const topc = a => a.length ? a[a.length - 1] : null;
+const cname = c => RANKS[c.r] + SUITS[c.s];
+
+function newDeck(o) {
+  const d = [];
+  for (let s = 0; s < 4; s++) for (let r = 1; r <= 13; r++) d.push({ id: `${o}${s}${r}`, s, r, o });
+  for (let i = d.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [d[i], d[j]] = [d[j], d[i]]; }
+  return d;
+}
+
+function deal(names) {
+  const players = [0, 1].map(o => {
+    const d = newDeck(o);
+    return { name: names[o] || (o ? 'Irmã' : 'Eu'), crapo: d.splice(0, 13), tabDeal: d.splice(0, 4), hand: d, waste: [], drawn: null };
+  });
+  const tableau = [];
+  for (let i = 0; i < 4; i++) tableau[i] = [players[0].tabDeal[i]];
+  for (let i = 0; i < 4; i++) tableau[4 + i] = [players[1].tabDeal[i]];
+  players.forEach(p => delete p.tabDeal);
+  const a = topc(players[0].crapo).r, b = topc(players[1].crapo).r;
+  const turn = a === b ? Math.round(Math.random()) : (a > b ? 0 : 1);
+  return { players, tableau, found: Array.from({ length: 8 }, () => []), turn, violation: null, winner: null,
+           msg: { text: `${players[turn].name} começa!`, n: 1 }, last: '', seq: 0 };
+}
+
+function getCard(st, p, src) {
+  const P = st.players[p];
+  if (src.z === 'crapo') return topc(P.crapo);
+  if (src.z === 'drawn') return P.drawn;
+  if (src.z === 'tab') return topc(st.tableau[src.i]);
+  return null;
+}
+function takeCard(st, p, src) {
+  const P = st.players[p];
+  if (src.z === 'crapo') return P.crapo.pop();
+  if (src.z === 'drawn') { const c = P.drawn; P.drawn = null; return c; }
+  if (src.z === 'tab') return st.tableau[src.i].pop();
+}
+function canFound(c, f) { const t = topc(f); return t ? (t.s === c.s && c.r === t.r + 1) : c.r === 1; }
+function canTab(c, t) { const x = topc(t); return !x || (x.r === c.r + 1 && isRed(x) !== isRed(c)); }
+function canLoad(c, pile) { const x = topc(pile); return !!x && x.s === c.s && Math.abs(x.r - c.r) === 1; }
+
+function legal(st, p, src, dst) {
+  const c = getCard(st, p, src);
+  if (!c) return false;
+  const O = st.players[1 - p];
+  switch (dst.z) {
+    case 'found': return canFound(c, st.found[dst.i]);
+    case 'tab': return !(src.z === 'tab' && src.i === dst.i) && canTab(c, st.tableau[dst.i]);
+    case 'oppCrapo': return canLoad(c, O.crapo);
+    case 'oppWaste': return canLoad(c, O.waste);
+    case 'waste': return src.z === 'drawn';
+  }
+  return false;
+}
+function sources(st, p) {
+  const s = [{ z: 'crapo' }, { z: 'drawn' }];
+  for (let i = 0; i < 8; i++) s.push({ z: 'tab', i });
+  return s.filter(x => getCard(st, p, x));
+}
+function allDests() {
+  const d = [{ z: 'oppCrapo' }, { z: 'oppWaste' }];
+  for (let i = 0; i < 8; i++) d.push({ z: 'found', i }, { z: 'tab', i });
+  return d;
+}
+const foundationMoveExists = (st, p) => sources(st, p).some(s => st.found.some((f, i) => legal(st, p, s, { z: 'found', i })));
+const crapoMoveExists = (st, p) => !!topc(st.players[p].crapo) && allDests().some(d => legal(st, p, { z: 'crapo' }, d));
+
+function destName(st, p, d) {
+  if (d.z === 'found') return 'a fundação';
+  if (d.z === 'tab') return 'a fila';
+  if (d.z === 'oppCrapo') return `o monte de ${st.players[1 - p].name} 😈`;
+  if (d.z === 'oppWaste') return `o lixo de ${st.players[1 - p].name} 😈`;
+  return 'o lixo';
+}
+
+// aplica uma ação; devolve string de erro ou null
+function apply(st, p, a) {
+  const P = st.players[p], O = st.players[1 - p];
+  const say = (text, big) => { st.msg = { text, n: (st.msg?.n || 0) + 1, big: !!big }; };
+  if (a.t === 'restart') {
+    const ns = deal([st.players[0].name, st.players[1].name]);
+    Object.keys(st).forEach(k => delete st[k]); Object.assign(st, ns);
+    say('Nova partida! ' + st.players[st.turn].name + ' começa'); return null;
+  }
+  if (st.winner != null) return 'Partida acabou';
+  if (a.t === 'crapo') {
+    if (st.turn === p) return 'É a tua vez, não dá pra gritar crapô em ti mesma 😂';
+    if (st.violation && st.violation.by === st.turn) {
+      const V = st.players[st.turn];
+      if (V.drawn) { V.hand.push(V.drawn); V.drawn = null; }
+      say(`🐸 CRAPÔ!\n${P.name} pegou: ${st.violation.why}`, true);
+      st.violation = null; st.turn = p; st.last = `${P.name} gritou crapô!`;
+      return null;
+    }
+    say(`${P.name} gritou crapô… alarme falso 😅`);
+    return null;
+  }
+  if (st.turn !== p) return 'Não é tua vez';
+
+  if (a.t === 'move') {
+    if (!legal(st, p, a.src, a.dst)) return 'Jogada inválida';
+    let why = null;
+    if (a.dst.z !== 'found' && a.dst.z !== 'waste' && foundationMoveExists(st, p)) why = 'tinha carta pra fundação';
+    const c = takeCard(st, p, a.src);
+    if (a.dst.z === 'waste') {
+      P.waste.push(c); st.turn = 1 - p; st.violation = null;
+      st.last = `${P.name} descartou ${cname(c)}. Vez de ${O.name}`;
+      say(`Vez de ${O.name}`);
+    } else {
+      if (a.dst.z === 'found') st.found[a.dst.i].push(c);
+      else if (a.dst.z === 'tab') st.tableau[a.dst.i].push(c);
+      else if (a.dst.z === 'oppCrapo') O.crapo.push(c);
+      else if (a.dst.z === 'oppWaste') O.waste.push(c);
+      st.violation = why ? { by: p, why } : null;
+      st.last = `${P.name}: ${cname(c)} para ${destName(st, p, a.dst)}`;
+    }
+  } else if (a.t === 'draw') {
+    if (P.drawn) return 'Joga ou descarta a carta virada primeiro';
+    if (!P.hand.length) {
+      if (!P.waste.length) return 'Acabaram as cartas da mão';
+      P.hand = P.waste.reverse(); P.waste = [];
+      say('Virou o lixo: virou mão de novo');
+    }
+    let why = null;
+    if (foundationMoveExists(st, p)) why = 'tinha carta pra fundação';
+    else if (crapoMoveExists(st, p)) why = 'dava pra jogar do monte antes de virar a mão';
+    P.drawn = P.hand.pop();
+    st.violation = why ? { by: p, why } : null;
+    st.last = `${P.name} virou ${cname(P.drawn)}`;
+  } else if (a.t === 'pass') {
+    if (P.drawn || P.hand.length || P.waste.length) return 'Ainda tem carta pra virar';
+    st.turn = 1 - p; st.violation = null; say(`Vez de ${O.name}`);
+  } else return 'Ação desconhecida';
+
+  if (!P.crapo.length && !P.hand.length && !P.waste.length && !P.drawn) {
+    st.winner = p; say(`${P.name} ganhou! 🎉`, true);
+  }
+  return null;
+}
+
+/* =================== rede =================== */
+const params = new URLSearchParams(location.search);
+const LOCAL = params.has('local'); // modo teste (duas abas no mesmo navegador)
+let room = params.get('sala');
+let me = 0;            // 0 = anfitriã, 1 = convidada
+let isHost = false;
+let state = null;
+let link = null;       // { send(msg) }
+let connected = false;
+
+const $ = id => document.getElementById(id);
+const LS = LOCAL ? sessionStorage : localStorage;
+const store = {
+  get(k) { try { return JSON.parse(LS.getItem('crapo:' + k)); } catch { return null; } },
+  set(k, v) { try { LS.setItem('crapo:' + k, JSON.stringify(v)); } catch {} },
+};
+function setConn(ok, text) { connected = ok; const c = $('conn'); c.textContent = text; c.className = ok ? '' : 'bad'; }
+
+const PEER_OPTS = { debug: 0, config: { iceServers: [
+  { urls: 'stun:stun.l.google.com:19302' },
+  { urls: 'stun:stun1.l.google.com:19302' },
+  { urls: ['turn:eu-0.turn.peerjs.com:3478', 'turn:us-0.turn.peerjs.com:3478'], username: 'peerjs', credential: 'peerjsp' },
+] } };
+
+function hostRoom() {
+  isHost = true; me = 0;
+  const onMsg = (m) => {
+    if (m.type === 'hello') {
+      if (!state) { state = deal([store.get('name') || 'Eu', m.name]); }
+      else if (m.name) state.players[1].name = m.name;
+      saveAndBroadcast();
+      showGame();
+    } else if (m.type === 'action' && state) {
+      const err = apply(state, 1, m.a);
+      if (err) link.send({ type: 'err', err }); else saveAndBroadcast();
+    }
+  };
+  if (LOCAL) {
+    const bc = new BroadcastChannel('crapo-' + room);
+    bc.onmessage = e => e.data.to === 'host' && onMsg(e.data.m);
+    link = { send: m => bc.postMessage({ to: 'guest', m }) };
+    setConn(true, 'local');
+    return;
+  }
+  let conn = null;
+  const start = () => {
+    const peer = new Peer('crapo-' + room, PEER_OPTS);
+    peer.on('open', () => setConn(false, 'esperando a irmã…'));
+    peer.on('connection', c => {
+      if (conn && conn !== c) try { conn.close(); } catch {}
+      conn = c;
+      c.on('open', () => setConn(true, '🟢 conectadas'));
+      c.on('data', onMsg);
+      c.on('close', () => { if (conn === c) setConn(false, '🔴 ela desconectou… esperando voltar'); });
+    });
+    peer.on('disconnected', () => { setConn(false, 'reconectando…'); setTimeout(() => !peer.destroyed && peer.reconnect(), 1500); });
+    peer.on('error', e => {
+      if (e.type === 'unavailable-id') { setConn(false, 'reabrindo a sala…'); peer.destroy(); setTimeout(start, 4000); }
+      else if (e.type === 'network' || e.type === 'server-error' || e.type === 'socket-error') { setConn(false, 'sem internet? tentando de novo…'); peer.destroy(); setTimeout(start, 4000); }
+      else console.warn(e);
+    });
+  };
+  link = { send: m => conn && conn.open && conn.send(m) };
+  start();
+}
+
+function joinRoom() {
+  isHost = false; me = 1;
+  const onMsg = m => {
+    if (m.type === 'state') { state = m.state; showGame(); render(); }
+    else if (m.type === 'err') toast(m.err);
+  };
+  const hello = () => link.send({ type: 'hello', name: store.get('name') });
+  if (LOCAL) {
+    const bc = new BroadcastChannel('crapo-' + room);
+    bc.onmessage = e => e.data.to === 'guest' && onMsg(e.data.m);
+    link = { send: m => bc.postMessage({ to: 'host', m }) };
+    setConn(true, 'local'); hello(); return;
+  }
+  let conn = null, peer = null, timer = null;
+  const connect = () => {
+    clearTimeout(timer);
+    if (!peer || peer.destroyed) return;
+    if (peer.disconnected) { peer.reconnect(); }
+    setConn(false, 'conectando…');
+    const c = peer.connect('crapo-' + room, { reliable: true });
+    conn = c;
+    c.on('open', () => { setConn(true, '🟢 conectadas'); hello(); });
+    c.on('data', onMsg);
+    c.on('close', () => { if (conn === c) { setConn(false, '🔴 caiu… reconectando'); timer = setTimeout(connect, 2500); } });
+    // se não abrir em 12s, tenta de novo
+    setTimeout(() => { if (conn === c && !c.open) { try { c.close(); } catch {} timer = setTimeout(connect, 500); } }, 12000);
+  };
+  const start = () => {
+    peer = new Peer(PEER_OPTS);
+    peer.on('open', connect);
+    peer.on('error', e => {
+      if (e.type === 'peer-unavailable') { setConn(false, 'sala não está aberta ainda… tentando'); timer = setTimeout(connect, 3000); }
+      else if (e.type === 'network' || e.type === 'server-error' || e.type === 'socket-error') { setConn(false, 'sem internet? tentando…'); peer.destroy(); setTimeout(start, 4000); }
+      else console.warn(e);
+    });
+    peer.on('disconnected', () => setTimeout(() => !peer.destroyed && peer.reconnect(), 1500));
+  };
+  link = { send: m => conn && conn.open && conn.send(m) };
+  start();
+}
+
+function saveAndBroadcast() {
+  store.set('state:' + room, state);
+  link.send({ type: 'state', state });
+  render();
+}
+
+function act(a) {
+  sel = null;
+  if (!state) return;
+  if (isHost) {
+    const err = apply(state, 0, a);
+    if (err) { toast(err); render(); } else saveAndBroadcast();
+  } else {
+    if (!connected && !LOCAL) { toast('Sem conexão 😕'); render(); return; }
+    link.send({ type: 'action', a });
+    render();
+  }
+}
+
+/* =================== interface =================== */
+let sel = null;          // origem selecionada {z, i?}
+let lastMsgN = 0;
+let lastClick = { key: '', t: 0 };
+
+function sizeCards() {
+  const w = window.innerWidth, h = window.innerHeight;
+  const byW = (w - 12) / (2 * 2.7 + 2 + 0.12 * 3 + 0.2);
+  const byH = (h - 110) / (1.4 * 6 + 0.08 * 3 + 0.6);
+  const cw = Math.max(34, Math.min(84, byW, byH));
+  document.documentElement.style.setProperty('--cw', cw + 'px');
+  document.documentElement.style.setProperty('--ch', cw * 1.4 + 'px');
+  return cw;
+}
+
+function cardEl(c, faceUp = true) {
+  const d = document.createElement('div');
+  d.className = `card o${c.o}` + (faceUp ? (isRed(c) ? ' red' : '') : ' back');
+  d.dataset.id = c.id;
+  if (faceUp) d.innerHTML = `<div class="c1">${RANKS[c.r]}<small>${SUITS[c.s]}</small></div><div class="big">${SUITS[c.s]}</div><div class="own"></div>`;
+  return d;
+}
+const key = x => x.z + (x.i ?? '');
+const same = (a, b) => a && b && key(a) === key(b);
+
+// pilha simples (monte, mão, lixo, fundação)
+function pileEl({ cards, faceUp, label, count, onClick, src, dst, owner }) {
+  const p = document.createElement('div');
+  p.className = 'pile';
+  const slot = document.createElement('div');
+  slot.className = 'pile slot'; slot.style.position = 'absolute';
+  p.appendChild(slot);
+  cards.slice(-2).forEach((c, i, arr) => {
+    const e = cardEl(c, faceUp);
+    if (i === arr.length - 1 && src && same(sel, src)) e.classList.add('sel');
+    p.appendChild(e);
+  });
+  if (label) { const l = document.createElement('div'); l.className = 'lbl'; l.textContent = label; p.appendChild(l); }
+  if (count) { const n = document.createElement('div'); n.className = 'count'; n.textContent = cards.length; p.appendChild(n); }
+  if (dst && sel && legal(state, me, sel, dst)) (p.querySelector('.card:last-of-type') || slot).classList.add('target');
+  p.onclick = onClick;
+  return p;
+}
+
+function tabEl(i, side) {
+  const t = document.createElement('div');
+  t.className = 'tab ' + side;
+  const slot = document.createElement('div'); slot.className = 'slot'; t.appendChild(slot);
+  const cards = state.tableau[i];
+  const cw = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--cw'));
+  const W = cw * 2.7, n = cards.length;
+  const step = n > 1 ? Math.min(cw * 0.34, (W - cw) / (n - 1)) : 0;
+  cards.forEach((c, k) => {
+    const e = cardEl(c, true);
+    e.style.left = (side === 'L' ? W - cw - k * step : k * step) + 'px';
+    e.style.zIndex = k + 1;
+    if (k === n - 1) {
+      if (same(sel, { z: 'tab', i })) e.classList.add('sel');
+      if (sel && legal(state, me, sel, { z: 'tab', i })) e.classList.add('target');
+    }
+    t.appendChild(e);
+  });
+  if (!n && sel && legal(state, me, sel, { z: 'tab', i })) slot.classList.add('target');
+  t.onclick = () => clickSpot({ z: 'tab', i });
+  return t;
+}
+
+function clickSpot(spot) {
+  if (!state || state.winner != null) return;
+  const now = Date.now();
+  const dbl = lastClick.key === key(spot) && now - lastClick.t < 350;
+  lastClick = { key: key(spot), t: now };
+  if (state.turn !== me) { toast('Calma, é a vez dela 😉'); return; }
+
+  // destino?
+  if (sel && !same(sel, spot)) {
+    if (legal(state, me, sel, spot)) return act({ t: 'move', src: sel, dst: spot });
+  }
+  // origem?
+  const isSrc = ['crapo', 'drawn', 'tab'].includes(spot.z) && getCard(state, me, spot);
+  if (isSrc) {
+    if (same(sel, spot) || dbl) {
+      // toque duplo / segundo toque: tenta fundação
+      const i = state.found.findIndex((f, i) => legal(state, me, spot, { z: 'found', i }));
+      if (i >= 0) return act({ t: 'move', src: spot, dst: { z: 'found', i } });
+      sel = null; render(); return;
+    }
+    sel = spot; render(); return;
+  }
+  sel = null; render();
+}
+
+function render() {
+  if (!state) return;
+  // FLIP: guarda posições antigas
+  const old = {};
+  document.querySelectorAll('#game .card[data-id]').forEach(e => { old[e.dataset.id] = e.getBoundingClientRect(); });
+
+  sizeCards();
+  const P = state.players[me], O = state.players[1 - me];
+  const myTurn = state.turn === me;
+
+  // ---- lado da adversária ----
+  const os = $('oppSide'); os.innerHTML = '';
+  const oinfo = document.createElement('div'); oinfo.className = 'pinfo';
+  oinfo.innerHTML = `<div class="nm" style="color:${me ? '#f48fb1' : '#90caf9'}"></div>` + (!myTurn ? '<span class="turn">VEZ DELA</span>' : '');
+  oinfo.firstChild.textContent = O.name;
+  os.appendChild(oinfo);
+  os.appendChild(pileEl({ cards: O.crapo, faceUp: true, label: 'monte', count: true, dst: { z: 'oppCrapo' }, onClick: () => clickSpot({ z: 'oppCrapo' }) }));
+  os.appendChild(pileEl({ cards: O.hand, faceUp: false, label: 'mão', count: true, onClick: () => {} }));
+  os.appendChild(pileEl({ cards: O.waste, faceUp: true, label: 'lixo', count: true, dst: { z: 'oppWaste' }, onClick: () => clickSpot({ z: 'oppWaste' }) }));
+  os.appendChild(pileEl({ cards: O.drawn ? [O.drawn] : [], faceUp: true, label: 'virada', onClick: () => {} }));
+
+  // ---- mesa ----
+  const b = $('board'); b.innerHTML = '';
+  for (let r = 0; r < 4; r++) {
+    const row = me === 0 ? r : 3 - r;
+    const L = me === 0 ? row : 4 + row, R = me === 0 ? 4 + row : row;
+    const fa = me === 0 ? 2 * row : 2 * row + 1, fb = me === 0 ? 2 * row + 1 : 2 * row;
+    const br = document.createElement('div'); br.className = 'brow';
+    br.appendChild(tabEl(L, 'L'));
+    for (const fi of [fa, fb]) br.appendChild(pileEl({ cards: state.found[fi], faceUp: true, dst: { z: 'found', i: fi }, onClick: () => clickSpot({ z: 'found', i: fi }) }));
+    br.appendChild(tabEl(R, 'R'));
+    b.appendChild(br);
+  }
+
+  // ---- meu lado ----
+  const ms = $('mySide'); ms.innerHTML = '';
+  const minfo = document.createElement('div'); minfo.className = 'pinfo';
+  minfo.innerHTML = `<div class="nm" style="color:${me ? '#90caf9' : '#f48fb1'}"></div>` + (myTurn ? '<span class="turn">TUA VEZ</span>' : '');
+  minfo.firstChild.textContent = P.name;
+  ms.appendChild(minfo);
+  ms.appendChild(pileEl({ cards: P.crapo, faceUp: true, label: 'monte', count: true, src: { z: 'crapo' }, onClick: () => clickSpot({ z: 'crapo' }) }));
+  ms.appendChild(pileEl({ cards: P.hand, faceUp: false, label: P.hand.length || !P.waste.length ? 'mão (vira)' : 'mão (vira lixo)', count: true, onClick: () => {
+    if (state.turn !== me) return toast('Calma, é a vez dela 😉');
+    if (P.drawn) return toast('Joga a carta virada ou descarta no lixo');
+    if (!P.hand.length && !P.waste.length) return act({ t: 'pass' });
+    act({ t: 'draw' });
+  } }));
+  const wasteP = pileEl({ cards: P.waste, faceUp: true, label: 'lixo', count: true, dst: { z: 'waste' }, onClick: () => {
+    if (state.turn !== me) return;
+    if (P.drawn) act({ t: 'move', src: { z: 'drawn' }, dst: { z: 'waste' } });
+  } });
+  if (myTurn && P.drawn) wasteP.querySelector('.card:last-of-type, .slot').classList.add('target');
+  ms.appendChild(wasteP);
+  ms.appendChild(pileEl({ cards: P.drawn ? [P.drawn] : [], faceUp: true, label: 'virada', src: { z: 'drawn' }, onClick: () => clickSpot({ z: 'drawn' }) }));
+  const acts = document.createElement('div'); acts.className = 'actions';
+  if (!myTurn && state.winner == null) {
+    const cb = document.createElement('button'); cb.id = 'crapoBtn'; cb.textContent = 'CRAPÔ!';
+    cb.onclick = () => act({ t: 'crapo' });
+    acts.appendChild(cb);
+  } else if (myTurn && !P.drawn && !P.hand.length && !P.waste.length) {
+    const pb = document.createElement('button'); pb.className = 'btn'; pb.textContent = 'Passar';
+    pb.onclick = () => act({ t: 'pass' }); acts.appendChild(pb);
+  }
+  ms.appendChild(acts);
+
+  // status
+  let st = state.last || '';
+  if (myTurn && state.winner == null) st = (P.drawn ? 'Joga a carta virada ou toca no lixo pra descartar. ' : 'Faz tuas jogadas e depois vira a mão. ') + (st ? '· ' + st : '');
+  $('status').textContent = st;
+
+  // mensagens
+  if (state.msg && state.msg.n !== lastMsgN) { lastMsgN = state.msg.n; toast(state.msg.text, state.msg.big); }
+  // vencedora
+  if (state.winner != null) {
+    if ($('winner').classList.contains('hidden')) {
+      $('winTxt').textContent = state.winner === me ? 'Tu ganhou! 🏆' : `${state.players[state.winner].name} ganhou 😭`;
+      $('winner').classList.remove('hidden');
+      if (state.winner === me) confetti();
+    }
+  } else $('winner').classList.add('hidden');
+
+  // FLIP: anima de onde estava
+  document.querySelectorAll('#game .card[data-id]').forEach(e => {
+    const o = old[e.dataset.id]; if (!o) return;
+    const n = e.getBoundingClientRect();
+    const dx = o.left - n.left, dy = o.top - n.top;
+    if (Math.abs(dx) < 1 && Math.abs(dy) < 1) return;
+    const z = e.style.zIndex; e.style.zIndex = 100;
+    e.animate([{ transform: `translate(${dx}px,${dy}px)` }, { transform: 'translate(0,0)' }], { duration: 280, easing: 'cubic-bezier(.2,.8,.3,1)' })
+      .onfinish = () => { e.style.zIndex = z; };
+  });
+}
+
+let toastT = null;
+function toast(text, big) {
+  const t = $('toast'); t.textContent = text; t.className = 'show' + (big ? ' big' : '');
+  clearTimeout(toastT); toastT = setTimeout(() => t.className = '', big ? 2200 : 1500);
+}
+function confetti() {
+  const colors = ['#ffd54f', '#f48fb1', '#90caf9', '#69f0ae', '#ff8a65'];
+  for (let i = 0; i < 80; i++) {
+    const c = document.createElement('div'); c.className = 'confetti';
+    c.style.left = Math.random() * 100 + 'vw'; c.style.background = colors[i % colors.length];
+    c.style.animationDuration = 2 + Math.random() * 2 + 's'; c.style.animationDelay = Math.random() * .8 + 's';
+    document.body.appendChild(c); setTimeout(() => c.remove(), 5000);
+  }
+}
+function showGame() {
+  $('lobby').classList.add('hidden'); $('game').classList.remove('hidden'); $('menuBtn').classList.remove('hidden');
+}
+
+/* =================== início =================== */
+function roomLink() { return location.origin + location.pathname + '?sala=' + room + (LOCAL ? '&local=1' : ''); }
+
+$('nameIn').value = store.get('name') || '';
+$('menuBtn').onclick = () => $('help').classList.remove('hidden');
+$('againBtn').onclick = () => act({ t: 'restart' });
+$('restartBtn').onclick = () => { if (confirm('Começar uma partida nova?')) { $('help').classList.add('hidden'); act({ t: 'restart' }); } };
+window.addEventListener('resize', () => render());
+
+const hostedRooms = store.get('hosted') || [];
+if (room && hostedRooms.includes(room)) {
+  // sou a anfitriã voltando (recarreguei a página)
+  state = store.get('state:' + room);
+  hostRoom();
+  if (state) { showGame(); render(); }
+  else showWait();
+} else if (room) {
+  $('goBtn').textContent = 'Entrar na sala';
+  $('lobbyStart').querySelector('p').textContent = 'Tua irmã te chamou pra jogar! Coloca teu nome:';
+}
+
+function showWait() {
+  $('lobbyStart').classList.add('hidden'); $('lobbyWait').classList.remove('hidden');
+  $('linkBox').textContent = roomLink();
+}
+
+$('goBtn').onclick = () => {
+  const name = $('nameIn').value.trim() || (room ? 'Irmã' : 'Eu');
+  store.set('name', name);
+  if (room) {
+    $('lobbyStart').innerHTML = '<p>Conectando… ⏳</p>';
+    joinRoom();
+  } else {
+    room = Math.random().toString(36).slice(2, 8);
+    store.set('hosted', [...hostedRooms, room].slice(-10));
+    history.replaceState(null, '', roomLink());
+    showWait();
+    hostRoom();
+  }
+};
+$('copyBtn').onclick = async () => {
+  try { await navigator.clipboard.writeText(roomLink()); toast('Link copiado! 📋'); }
+  catch { prompt('Copia o link:', roomLink()); }
+};
+$('waBtn').onclick = () => window.open('https://wa.me/?text=' + encodeURIComponent('Bora jogar crapô? 🃏 ' + roomLink()), '_blank');
+</script>
+</body>
+</html>
