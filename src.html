@@ -107,12 +107,13 @@
   #oppSide, #mySide { --pc: var(--lilas); box-sizing: border-box; padding: 10px 10px 6px; position: relative;
     background: color-mix(in srgb, var(--pc) 9%, rgba(20,9,36,.45));
     border: 3px solid color-mix(in srgb, var(--pc) 60%, transparent); box-shadow: 4px 4px 0 var(--ink); }
-  body:not(.land) #oppSide, body:not(.land) #mySide { width: auto; max-width: 100%; margin-left: auto; margin-right: auto; }
+  body:not(.land) #oppSide, body:not(.land) #mySide { width: min(100%, calc(var(--cw) * 3 + 2 * max(calc(var(--cw) * .3), calc(84px - var(--cw))) + 84px)); max-width: 100%; margin-left: auto; margin-right: auto; }
+  body.land:not(.cland) .piles > .pile:nth-child(3) { grid-column: 1 / span 2; justify-self: center; }
   body:not(.land) #oppSide { margin-bottom: 4px; } body:not(.land) #mySide { margin-top: 4px; }
   body:not(.land) #oppSide, body:not(.land) #mySide { padding: 6px 8px 2px; }
   body.land #oppSide, body.land #mySide { padding: 12px max(10px, calc(46px - var(--cw) * .5)) 28px; }
   body:not(.land) #mySide .actions { flex-direction: row; min-width: 0; }
-  body:not(.land) #mySide .actions:empty { display: none; }
+  #mySide .actions:empty { display: none; }
   body:not(.land) #mySide .pinfo:has(.actions button) .turn { display: none; }
   /* tela deitada (computador / celular de lado): jogadoras nas laterais */
   body.land #game { flex-direction: row; justify-content: center; align-items: center; gap: calc(var(--cw) * .5); padding: 40px 4vw 28px; }
