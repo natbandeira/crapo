@@ -103,6 +103,8 @@
   body:not(.land) .pinfo { flex-basis: 100%; display: flex; gap: 8px; align-items: center; justify-content: center; min-width: 0; }
   body:not(.land) .pinfo .turn { margin-top: 0; }
   body:not(.land) #oppSide .pinfo { order: 2; }
+  /* a adversária está sentada de frente: o lado dela fica espelhado */
+  body:not(.land) #oppSide .piles { flex-direction: row-reverse; }
   .pow { position: fixed; z-index: 40; pointer-events: none; font-family: var(--pix); font-size: 14px; color: var(--rosa); text-shadow: 2px 2px 0 var(--ink), -1px -1px 0 #fff; opacity: 0; }
   #oppSide, #mySide { --pc: var(--lilas); box-sizing: border-box; padding: 10px 10px 6px; position: relative;
     background: color-mix(in srgb, var(--pc) 7%, rgba(20,9,36,.28));
@@ -363,7 +365,7 @@
     <li><b>Laterais (8 filas):</b> desce alternando cor (preto em vermelho). Fila vazia aceita qualquer carta. Só a carta de fora mexe.</li>
     <li><b>Carregar a outra:</b> pode jogar carta no crapô ou no descarte dela se for do <b>mesmo naipe</b> e <b>uma acima ou abaixo</b>.</li>
     <li><b>Sua vez:</b> mexa à vontade. Depois toque na sua <b>mão</b> pra virar uma carta: ela cai em cima do seu <b>descarte</b>. Se der pra jogar, jogue e vire outra. Quando não der (ou não quiser), toque em <b>Passar a vez</b>.</li>
-    <li><b>Seu descarte:</b> só dá pra jogar a carta que você <b>acabou de virar</b>. As que já estavam no seu descarte ficam lá até a mão acabar (aí o descarte vira a mão de novo). Em <b>Personalizar → Regras da casa</b> dá pra liberar a carta de baixo do descarte e escolher como decidir quem começa (carta mais alta, cara ou coroa, jokenpô, purrinha).</li>
+    <li><b>Seu descarte:</b> só dá pra jogar a carta que você <b>acabou de virar</b>. As que já estavam no seu descarte ficam lá até a mão acabar (aí o descarte vira a mão de novo). Em <b>Personalizar</b> dá pra liberar a carta de baixo do descarte e escolher como decidir quem começa (carta mais alta, cara ou coroa, jokenpô, purrinha).</li>
     <li><b>Prioridade:</b> se dá pra subir carta na fundação, tem que subir antes de qualquer outra jogada. E tem que jogar do crapô antes de virar a mão.</li>
     <li><b>CRAPÔ!</b> Se a outra furar a prioridade, aperte o botão <b>CRAPÔ!</b> na hora: a vez passa pra você. Se apertar errado, é alarme falso 😅 Quando alguém leva um crapô, a carta esquecida e o lugar onde ela podia ir piscam em rosa.</li>
     <li><b>Como jogar aqui:</b> toque numa carta pra selecionar e depois toque no destino. Toque duplo manda direto pra fundação. Travou? A 💡 lâmpada mostra as jogadas possíveis.</li>
@@ -1173,7 +1175,6 @@ function buildProfileEditor(box) {
   Object.entries(FELTS).forEach(([k, f]) => { const b = document.createElement('button'); b.textContent = f[2];
     b.style.background = `radial-gradient(${f[0]}, ${f[1]})`; b.className = k === PROFILE.felt ? 'on' : '';
     b.onclick = () => { PROFILE.felt = k; changed(); }; fe.appendChild(b); });
-  const rh = document.createElement('h4'); rh.textContent = 'Regras da casa'; box.appendChild(rh);
   const st1 = sec('Quem começa', 'rl');
   Object.entries(STARTS).forEach(([k, t]) => { const b = document.createElement('button'); b.textContent = t; b.className = (PROFILE.start || 'classico') === k ? 'on' : '';
     b.onclick = () => { PROFILE.start = k; changed(); }; st1.appendChild(b); });
