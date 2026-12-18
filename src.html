@@ -301,7 +301,7 @@
       <div class="row"><button class="btn" id="goBtn">Criar sala</button></div>
       <div class="row"><button class="btn ghost" id="histBtn">Histórico</button></div>
       <div class="row"><button class="btn ghost" id="profBtn">Personalizar</button></div>
-      <div class="row" id="demoRow"><button class="btn ghost" id="demoBtn">Jogar contra o bot</button></div>
+      <div class="row" id="demoRow"><button class="btn ghost" id="demoBtn">Jogar contra bot</button></div>
     </div>
   </div>
   <div class="screen hidden" id="scrProf">
@@ -1232,7 +1232,7 @@ function startDemo(name) {
   DEMO = true; isHost = true; me = 0; room = 'demo';
   link = { send() {} };
   state = deal([pubProfile(PROFILE), { name: 'Bot', icon: '🐙', color: '#5cf08a', back: PROFILE.back === 'planeta' ? 'holanda' : 'planeta' }]);
-  setConn(true, 'contra o bot');
+  setConn(true, 'contra bot');
   showGame(); render();
 }
 function botMove() {
