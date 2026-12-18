@@ -73,3 +73,6 @@ Simulação contra robô: https://natbandeira.github.io/crapo/?demo
 - html tem fundo escuro (var(--felt2)) + meta theme-color + color-scheme dark: evita fundo branco no iPhone (áreas fora do body fixo).
 - Botão da home: "Jogar contra o bot"; selo no canto: "contra o bot".
 - No celular em pé, o nome da adversária fica ABAIXO das cartas dela (entre as cartas dela e a mesa), espelhando o meu. Botões sem emoji: "Histórico", "Personalizar".
+- Zonas dos jogadores: #oppSide/#mySide têm caixa com fundo e borda na cor do jogador (--pc setado no render). sizeCards desconta o espaço das zonas.
+- Celular em pé: botão CRAPÔ!/Passar a vez fica na linha do nome (acts dentro do .pinfo; esconde SUA VEZ quando há botão).
+- Celular deitado (land && h<500 → body.cland): 3 pilhas lado a lado e etiquetas mostram só o número na cor da pilha (texto em .lbl .t escondido; title tem o nome).

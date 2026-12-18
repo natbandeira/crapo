@@ -103,13 +103,26 @@
   body:not(.land) .pinfo { flex-basis: 100%; display: flex; gap: 8px; align-items: center; justify-content: center; min-width: 0; }
   body:not(.land) .pinfo .turn { margin-top: 0; }
   body:not(.land) #oppSide .pinfo { order: 2; }
-  body:not(.land) #mySide .actions { flex-direction: row; }
+  #oppSide, #mySide { --pc: var(--lilas); box-sizing: border-box; padding: 10px 10px 6px; position: relative;
+    background: color-mix(in srgb, var(--pc) 9%, rgba(20,9,36,.45));
+    border: 3px solid color-mix(in srgb, var(--pc) 60%, transparent); box-shadow: 4px 4px 0 var(--ink); }
+  body:not(.land) #oppSide, body:not(.land) #mySide { width: auto; max-width: 100%; margin-left: auto; margin-right: auto; }
+  body:not(.land) #oppSide { margin-bottom: 4px; } body:not(.land) #mySide { margin-top: 4px; }
+  body:not(.land) #oppSide, body:not(.land) #mySide { padding: 6px 8px 2px; }
+  body.land #oppSide, body.land #mySide { padding: 12px max(10px, calc(46px - var(--cw) * .5)) 28px; }
+  body:not(.land) #mySide .actions { flex-direction: row; min-width: 0; }
+  body:not(.land) #mySide .actions:empty { display: none; }
+  body:not(.land) #mySide .pinfo:has(.actions button) .turn { display: none; }
   /* tela deitada (computador / celular de lado): jogadoras nas laterais */
   body.land #game { flex-direction: row; justify-content: center; align-items: center; gap: calc(var(--cw) * .5); padding: 40px 4vw 28px; }
   body.land .side { width: calc(var(--cw) * 2.25 + 4px); flex: none; }
   body.land .side { flex-direction: column; width: auto; gap: 18px; }
   body.land .piles { display: grid; grid-template-columns: repeat(2, var(--cw)); column-gap: max(calc(var(--cw) * .25), calc(84px - var(--cw))); row-gap: calc(var(--cw) * .12 + 32px); }
   body.land .actions { margin-top: 22px; }
+  body.cland #oppSide, body.cland #mySide { padding: 10px 10px 26px; }
+  body.cland .piles { grid-template-columns: repeat(3, var(--cw)); column-gap: calc(var(--cw) * .25); }
+  body.cland .side { gap: 10px; } body.cland .actions { margin-top: 6px; }
+  body.cland .pile .lbl .t { display: none; } body.cland .pile .lbl .n { margin-left: 0; }
   body.land .pinfo { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 4px; }
   body.land #status { position: fixed; left: 0; right: 0; bottom: 6px; margin: 0 auto; }
   .pinfo { font-size: 13px; line-height: 1.25; min-width: 70px; }
@@ -677,19 +690,26 @@ function sizeCards() {
   const vv = window.visualViewport;
   const w = Math.min(window.innerWidth, vv ? vv.width : 1e9), h = Math.min(window.innerHeight, vv ? vv.height : 1e9);
   const land = w > h * 1.15;
-  document.body.classList.toggle('land', land);
+  document.body.classList.toggle('land', land); if (!land) document.body.classList.remove('cland');
   let cw;
   if (land) {
     TW = 3.3;
-    const avail = w * 0.92 - 16;
-    let byW = avail / (2 * TW + 2 + 0.6 + 2 * 2.25 + 2 * 0.5);
-    if (byW < 64) byW = (avail - 168) / (2 * TW + 2 + 0.6 + 2 + 1); // etiquetas precisam de um espaço mínimo
-    const byH = Math.min((h - 72) / (4 * 1.4 + 3 * 0.112), (h - 180) / 2.92);
-    cw = Math.min(120, byW, byH) * fitScale;
+    const compact = h < 500; // celular deitado: pilhas lado a lado e etiquetas viram só o número colorido
+    const byH = Math.min((h - 72) / (4 * 1.4 + 3 * 0.112), compact ? (h - 250) / 1.4 : (h - 226) / 2.92);
+    cw = 120;
+    document.body.classList.toggle('cland', compact);
+    for (let k = 0; k < 4; k++) { // zonas dos jogadores: margem lateral depende do tamanho da carta
+      const padX = compact ? 10 : Math.max(10, 46 - cw * .5);
+      const avail = w * 0.92 - 16 - 2 * (2 * padX + 6);
+      let byW = avail / (2 * TW + 2 + 0.6 + 2 * (compact ? 3.5 : 2.25) + 2 * 0.5);
+      if (byW < 64 && !compact) byW = (avail - 168) / (2 * TW + 2 + 0.6 + 2 + 1); // etiquetas precisam de um espaço mínimo
+      cw = Math.min(120, byW, byH);
+    }
+    cw *= fitScale;
   } else {
     TW = 2.7;
     const byW = (w - 12) / (2 * TW + 2 + 0.12 * 3 + 0.2);
-    const byH = (h - 220) / (1.4 * 6 + 0.08 * 3 + 0.6);
+    const byH = (h - 262) / (1.4 * 6 + 0.08 * 3 + 0.6);
     cw = Math.min(90, byW, byH) * fitScale;
   }
   cw = Math.max(26, cw); CW = cw;
@@ -723,7 +743,7 @@ function pileEl({ cards, faceUp, label, kind, count, onClick, src, dst }) {
     p.appendChild(e);
   });
   if (label) {
-    const l = document.createElement('div'); l.className = 'lbl k-' + (kind || label); l.textContent = label;
+    const l = document.createElement('div'); l.className = 'lbl k-' + (kind || label); l.innerHTML = '<span class="t"></span>'; l.firstChild.textContent = label; l.title = label;
     if (count) { const n = document.createElement('span'); n.className = 'n'; n.textContent = cards.length; l.appendChild(n); }
     p.appendChild(l);
   }
@@ -789,7 +809,7 @@ function render() {
   const myTurn = state.turn === me;
 
   // ---- lado da adversária ----
-  const os = $('oppSide'); os.innerHTML = '';
+  const os = $('oppSide'); os.innerHTML = ''; os.style.setProperty('--pc', O.color || '#b388ff');
   const oinfo = document.createElement('div'); oinfo.className = 'pinfo';
   oinfo.innerHTML = `<div class="who"><span class="avatar"></span><span class="nm"></span></div>` + (!myTurn && state.winner == null ? '<span class="turn">VEZ DELA</span>' : '');
   fillWho(oinfo, O);
@@ -815,7 +835,7 @@ function render() {
   }
 
   // ---- meu lado ----
-  const ms = $('mySide'); ms.innerHTML = '';
+  const ms = $('mySide'); ms.innerHTML = ''; ms.style.setProperty('--pc', P.color || '#b388ff');
   const minfo = document.createElement('div'); minfo.className = 'pinfo';
   minfo.innerHTML = `<div class="who"><span class="avatar"></span><span class="nm"></span></div>` + (myTurn && state.winner == null ? '<span class="turn">SUA VEZ</span>' : '');
   fillWho(minfo, P);
@@ -842,7 +862,8 @@ function render() {
     const pb = document.createElement('button'); pb.className = 'btn'; pb.textContent = 'Passar a vez';
     pb.onclick = () => act(P.drawn ? { t: 'move', src: { z: 'drawn' }, dst: { z: 'waste' } } : { t: 'pass' }); acts.appendChild(pb);
   }
-  ms.appendChild(acts);
+  // no celular em pé o botão fica na linha do nome, pra não ocupar altura
+  (document.body.classList.contains('land') ? ms : minfo).appendChild(acts);
 
   // jogada esquecida depois de um crapô
   if (state.missed && state.missed.n !== lastMissedN) { lastMissedN = state.missed.n; missedUntil = Date.now() + 3500; setTimeout(() => render(), 3600); }
