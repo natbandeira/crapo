@@ -103,6 +103,7 @@
   body:not(.land) .pinfo { flex-basis: 100%; display: flex; gap: 8px; align-items: center; justify-content: center; min-width: 0; }
   body:not(.land) .pinfo .turn { margin-top: 0; }
   body:not(.land) #oppSide .pinfo { order: 2; }
+  .pow { position: fixed; z-index: 40; pointer-events: none; font-family: var(--pix); font-size: 14px; color: var(--rosa); text-shadow: 2px 2px 0 var(--ink), -1px -1px 0 #fff; opacity: 0; }
   #oppSide, #mySide { --pc: var(--lilas); box-sizing: border-box; padding: 10px 10px 6px; position: relative;
     background: color-mix(in srgb, var(--pc) 9%, rgba(20,9,36,.45));
     border: 3px solid color-mix(in srgb, var(--pc) 60%, transparent); box-shadow: 4px 4px 0 var(--ink); }
@@ -526,7 +527,7 @@ function apply(st, p, a) {
     } else {
       if (a.dst.z === 'found') st.found[a.dst.i].push(c);
       else if (a.dst.z === 'tab') st.tableau[a.dst.i].push(c);
-      else if (a.dst.z === 'oppCrapo') O.crapo.push(c);
+      else if (a.dst.z === 'oppCrapo') { O.crapo.push(c); st.hit = { to: 1 - p, id: Math.random() }; }
       else if (a.dst.z === 'oppWaste') O.waste.push(c);
       st.violation = why ? Object.assign({ by: p, why }, miss) : null;
       st.last = `${P.name}: ${cname(c)} para ${destName(st, p, a.dst)}`;
@@ -688,7 +689,7 @@ function act(a) {
 
 /* =================== interface =================== */
 let resizing = false, wonPlayed = false;
-let sel = null, hint = false, lastMissedN = 0, missedUntil = 0;          // origem selecionada {z, i?}
+let sel = null, hint = false, lastMissedN = 0, missedUntil = 0, lastHit = undefined;          // origem selecionada {z, i?}
 let lastMsgN = 0;
 let lastClick = { key: '', t: 0 };
 
@@ -873,6 +874,11 @@ function render() {
   // no celular em pé o botão fica na linha do nome, pra não ocupar altura
   (document.body.classList.contains('land') ? ms : minfo).appendChild(acts);
 
+  // pancada: carta jogada no crapô de alguém
+  const hitId = state.hit ? state.hit.id : null;
+  if (lastHit !== undefined && hitId && hitId !== lastHit) setTimeout(() => hitFx(state.hit.to), 270);
+  lastHit = hitId;
+
   // jogada esquecida depois de um crapô
   if (state.missed && state.missed.n !== lastMissedN) { lastMissedN = state.missed.n; missedUntil = Date.now() + 3500; setTimeout(() => render(), 3600); }
   if (state.missed && Date.now() < missedUntil) {
@@ -1019,6 +1025,27 @@ const SOUNDS = {
   oneup:  { nome: '🍄 1UP', play() { [1319, 1568, 2637, 2093, 2349, 3136].forEach((f, i) => tone(f, 0, .11, 'square', .08, i * .1)); } },
   sapo:   { nome: '🐸 Croac', play() { for (let i = 0; i < 2; i++) { tone(190, 120, .22, 'sawtooth', .22, i * .28, 700); noise(.2, .15, i * .28, 400); } } },
 };
+function hitFx(to) {
+  const zone = $(to === me ? 'mySide' : 'oppSide');
+  const pile = zone && zone.querySelector(`[data-spot="${to === me ? 'crapo' : 'oppCrapo'}"]`);
+  if (!pile) return;
+  const c = topEl(pile);
+  c.animate([
+    { transform: 'translate(0,0) rotate(0)', filter: 'none' },
+    { transform: 'translate(-6px,3px) rotate(-7deg) scale(1.08)', filter: 'brightness(1.4) drop-shadow(0 0 10px #ff5fb8)', offset: .15 },
+    { transform: 'translate(5px,-2px) rotate(5deg)', offset: .35 },
+    { transform: 'translate(-3px,1px) rotate(-3deg)', offset: .55 },
+    { transform: 'translate(2px,0) rotate(1deg)', offset: .75 },
+    { transform: 'translate(0,0) rotate(0)', filter: 'none' }], { duration: 520, easing: 'ease-out' });
+  zone.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-3px)' }, { transform: 'translateX(3px)' }, { transform: 'translateX(0)' }], { duration: 220 });
+  const r = c.getBoundingClientRect(), b = document.createElement('div');
+  b.className = 'pow'; b.textContent = '+1';
+  b.style.left = (r.left + r.width / 2) + 'px'; b.style.top = (r.top + 4) + 'px';
+  document.body.appendChild(b);
+  b.animate([{ transform: 'translate(-50%,0) scale(.6)', opacity: 0 }, { transform: 'translate(-50%,-14px) scale(1.25)', opacity: 1, offset: .2 },
+    { transform: 'translate(-50%,-34px) scale(1)', opacity: 0 }], { duration: 850, easing: 'ease-out' }).onfinish = () => b.remove();
+  if (!MUTED) try { tone(150, 45, .18, 'square', .22, 0, 700); noise(.12, .35, 0, 900); } catch {}
+}
 function playSound(k) { if (!MUTED && SOUNDS[k]) try { SOUNDS[k].play(); } catch {} }
 function tick() { if (!MUTED) try { tone(620, 380, .05, 'square', .05); } catch {} }
 

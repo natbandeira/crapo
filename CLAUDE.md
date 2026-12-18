@@ -76,3 +76,4 @@ Simulação contra robô: https://natbandeira.github.io/crapo/?demo
 - Zonas dos jogadores: #oppSide/#mySide têm caixa com fundo e borda na cor do jogador (--pc setado no render). sizeCards desconta o espaço das zonas.
 - Celular em pé: botão CRAPÔ!/Passar a vez fica na linha do nome (acts dentro do .pinfo; esconde SUA VEZ quando há botão).
 - Celular deitado (land && h<500 → body.cland): 3 pilhas lado a lado e etiquetas mostram só o número na cor da pilha (texto em .lbl .t escondido; title tem o nome).
+- Pancada: jogar carta no crapô da outra grava st.hit={to,id}; render chama hitFx (carta do topo treme/brilha rosa, zona sacode, '+1' sobe, som de impacto) nas duas telas.
