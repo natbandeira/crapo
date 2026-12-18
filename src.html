@@ -367,7 +367,7 @@
     <li><b>Sua vez:</b> mexa à vontade. Depois toque na sua <b>mão</b> pra virar uma carta: ela cai em cima do seu <b>descarte</b>. Se der pra jogar, jogue e vire outra. Quando não der (ou não quiser), toque em <b>Passar a vez</b>.</li>
     <li><b>Seu descarte:</b> só dá pra jogar a carta que você <b>acabou de virar</b>. As que já estavam no seu descarte ficam lá até a mão acabar (aí o descarte vira a mão de novo). Em <b>Personalizar</b> dá pra liberar a carta de baixo do descarte e escolher como decidir quem começa (carta mais alta, cara ou coroa, jokenpô, purrinha).</li>
     <li><b>Prioridade:</b> se dá pra subir carta na fundação, tem que subir antes de qualquer outra jogada. E tem que jogar do crapô antes de virar a mão.</li>
-    <li><b>CRAPÔ!</b> Se a outra furar a prioridade, aperte o botão <b>CRAPÔ!</b> na hora: a vez passa pra você. Se apertar errado, é alarme falso 😅 Quando alguém leva um crapô, a carta esquecida e o lugar onde ela podia ir piscam em rosa.</li>
+    <li><b>CRAPÔ!</b> (só se estiver ligado em Personalizar) Se a outra furar a prioridade, aperte o botão <b>CRAPÔ!</b> na hora: a vez passa pra você. Se apertar errado, é alarme falso 😅 Quando alguém leva um crapô, a carta esquecida e o lugar onde ela podia ir piscam em rosa.</li>
     <li><b>Como jogar aqui:</b> toque numa carta pra selecionar e depois toque no destino. Toque duplo manda direto pra fundação. Travou? A 💡 lâmpada mostra as jogadas possíveis.</li>
   </ul>
   <h3>Seu perfil</h3>
@@ -412,10 +412,11 @@ const COLORS = ['#ff5fb8','#5cf08a','#b388ff','#ffd166','#5ce1e6','#ff9ecb'];
 const FELTS = { roxo: ['#3b1f5e', '#1c0d33', 'Roxo'], verde: ['#1f6b45', '#0f3a25', 'Verde'], rosa: ['#7a2457', '#3f0f2c', 'Rosa'],
                 noite: ['#1d2550', '#0c1030', 'Noite'], fliper: ['#202020', '#000000', 'Fliperama'] };
 const LSP = (typeof location !== 'undefined' && new URLSearchParams(location.search).has('local')) ? sessionStorage : localStorage;
-let PROFILE = Object.assign({ name: '', icon: '🐸', color: COLORS[0], felt: 'roxo', back: 'monstera', start: 'classico', wasteTop: false },
+let PROFILE = Object.assign({ name: '', icon: '🐸', color: COLORS[0], felt: 'roxo', back: 'monstera', start: 'classico', wasteTop: false, crapoCall: false },
   (() => { try { return JSON.parse(LSP.getItem('crapo:profile')) || {}; } catch { return {}; } })());
 const STARTS = { classico: 'Carta mais alta do crapô', moeda: 'Cara ou coroa', jokenpo: 'Jokenpô', purrinha: 'Purrinha' };
-const hostOpts = () => ({ start: STARTS[PROFILE.start] ? PROFILE.start : 'classico', wasteTop: !!PROFILE.wasteTop });
+const crapoOn = st => !st.opts || st.opts.crapoCall !== false;   // partidas antigas (sem opts) continuam com crapô
+const hostOpts = () => ({ start: STARTS[PROFILE.start] ? PROFILE.start : 'classico', wasteTop: !!PROFILE.wasteTop, crapoCall: !!PROFILE.crapoCall });
 function saveProfile() { try { LSP.setItem('crapo:profile', JSON.stringify(PROFILE)); } catch {} }
 function applyFelt() { const f = FELTS[PROFILE.felt] || FELTS.roxo; const r = document.documentElement.style; r.setProperty('--felt', f[0]); r.setProperty('--felt2', f[1]); }
 applyFelt();
@@ -531,7 +532,7 @@ function apply(st, p, a) {
     if (COLORS.includes(a.color)) P.color = a.color;
     return null;
   }
-  if (a.t === 'opts') { if (p === 0 && st.opts) st.opts.wasteTop = !!a.wasteTop; return null; }
+  if (a.t === 'opts') { if (p === 0 && st.opts) { st.opts.wasteTop = !!a.wasteTop; st.opts.crapoCall = !!a.crapoCall; if (!a.crapoCall) st.violation = null; } return null; }
   if (st.winner != null) return 'Partida acabou';
   if (st.phase === 'moeda') {
     if (a.t !== 'coin') return 'Primeiro: cara ou coroa!';
@@ -582,6 +583,7 @@ function apply(st, p, a) {
     return null;
   }
   if (a.t === 'crapo') {
+    if (!crapoOn(st)) return 'O crapô está desligado';
     if (st.turn === p) return 'É a sua vez, não dá pra gritar crapô em você mesma 😂';
     if (st.violation && st.violation.by === st.turn) {
       const V = st.players[st.turn];
@@ -946,7 +948,7 @@ function render() {
   if (P.drawn) topEl(wasteP).classList.add('fresh');
   mp.appendChild(wasteP);
   const acts = document.createElement('div'); acts.className = 'actions';
-  if (!myTurn && state.winner == null) {
+  if (!myTurn && state.winner == null && crapoOn(state)) {
     const cb = document.createElement('button'); cb.id = 'crapoBtn'; cb.textContent = 'CRAPÔ!';
     cb.onclick = () => act({ t: 'crapo' });
     acts.appendChild(cb);
@@ -1161,7 +1163,7 @@ function buildProfileEditor(box) {
     saveProfile(); applyFelt(); buildProfileEditor(box);
     if (state) {
       const a = { t: 'profile', icon: PROFILE.icon, color: PROFILE.color, back: PROFILE.back };
-      if (isHost) { apply(state, me, a); apply(state, me, { t: 'opts', wasteTop: PROFILE.wasteTop }); saveAndBroadcast(); }
+      if (isHost) { apply(state, me, a); apply(state, me, { t: 'opts', wasteTop: PROFILE.wasteTop, crapoCall: PROFILE.crapoCall }); saveAndBroadcast(); }
       else { link && link.send({ type: 'action', a }); apply(state, me, a); render(); }
     }
   };
@@ -1181,6 +1183,9 @@ function buildProfileEditor(box) {
   const st2 = sec('Seu descarte', 'rl');
   [[false, 'Só a carta virada (clássico)'], [true, 'Pode usar a de baixo']].forEach(([v, t]) => { const b = document.createElement('button'); b.textContent = t; b.className = !!PROFILE.wasteTop === v ? 'on' : '';
     b.onclick = () => { PROFILE.wasteTop = v; changed(); }; st2.appendChild(b); });
+  const st3 = sec('Roubar a vez gritando crapô', 'rl');
+  [[false, 'Desligado'], [true, 'Ligado']].forEach(([v, t]) => { const b = document.createElement('button'); b.textContent = t; b.className = !!PROFILE.crapoCall === v ? 'on' : '';
+    b.onclick = () => { PROFILE.crapoCall = v; changed(); }; st3.appendChild(b); });
   const bk = sec('Verso das suas cartas', 'bk');
   Object.entries(BACKS).forEach(([k, v]) => { const b = document.createElement('button'); b.className = k === PROFILE.back ? 'on' : '';
     b.innerHTML = `<div class="mini bk-${k}"></div>`; b.appendChild(document.createTextNode(v.nome));
@@ -1351,7 +1356,7 @@ function botTick() {
       if (err) apply(state, 1, { t: 'move', src: { z: 'drawn' }, dst: { z: 'waste' } });
       saveAndBroadcast();
     }, 750);
-  } else if (state.violation && state.violation.by === 0 && botWillCall()) {
+  } else if (crapoOn(state) && state.violation && state.violation.by === 0 && botWillCall()) {
     // o robô às vezes percebe quando você fura a prioridade
     botTimer = setTimeout(() => {
       if (state.violation && state.violation.by === 0 && state.turn === 0) { apply(state, 1, { t: 'crapo' }); saveAndBroadcast(); setTimeout(() => showReaction(1, { k: 'e', v: '😎' }), 900); }

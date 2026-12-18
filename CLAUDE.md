@@ -82,3 +82,4 @@ Simulação contra robô: https://natbandeira.github.io/crapo/?demo
 - Quem começa: st.phase 'moeda' (st.coin {chooser aleatório, pick, res, id}; ação 'coin') ou 'jokenpo' (st.rps {picks, last{picks,w,id}}; ação 'rps'; empate repete). Overlay #startFx: startUI()/coinFx()/rpsFx(); fxId evita repetir animação ao recarregar; bot responde e espera fxBusy.
 - Purrinha: st.phase 'purrinha', st.pur {hands, guesses, first (alterna a cada rodada), last}; ações purHand (0-3) e purGuess (0-6, segunda não repete). Ninguém acerta → nova rodada. purFx() revela palitinhos.
 - Celular em pé: pilhas da adversária espelhadas (descarte, mão, crapô), como sentada de frente. Seção 'Regras da casa' sem título (só 'Quem começa' e 'Seu descarte').
+- Roubar a vez com CRAPÔ! é opcional: PROFILE.crapoCall (padrão false) → st.opts.crapoCall; crapoOn(st) (partidas sem opts = ligado). Desligado: sem botão, bot não grita, apply recusa. Anfitriã muda ao vivo pela ação 'opts'.
