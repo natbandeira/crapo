@@ -72,3 +72,4 @@ Simulação contra robô: https://natbandeira.github.io/crapo/?demo
 - Contagem de cartas fica dentro da etiqueta da pilha ("crapô 13"), número em fonte normal (não pixel) pra ler melhor. Mais espaço entre a caixinha do jogador e as cartas.
 - html tem fundo escuro (var(--felt2)) + meta theme-color + color-scheme dark: evita fundo branco no iPhone (áreas fora do body fixo).
 - Botão da home: "Jogar contra o bot"; selo no canto: "contra o bot".
+- No celular em pé, o nome da adversária fica ABAIXO das cartas dela (entre as cartas dela e a mesa), espelhando o meu. Botões sem emoji: "Histórico", "Personalizar".

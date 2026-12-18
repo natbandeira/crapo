@@ -102,6 +102,7 @@
   body:not(.land) .side { flex-wrap: wrap; row-gap: 10px; }
   body:not(.land) .pinfo { flex-basis: 100%; display: flex; gap: 8px; align-items: center; justify-content: center; min-width: 0; }
   body:not(.land) .pinfo .turn { margin-top: 0; }
+  body:not(.land) #oppSide .pinfo { order: 2; }
   body:not(.land) #mySide .actions { flex-direction: row; }
   /* tela deitada (computador / celular de lado): jogadoras nas laterais */
   body.land #game { flex-direction: row; justify-content: center; align-items: center; gap: calc(var(--cw) * .5); padding: 40px 4vw 28px; }
@@ -263,8 +264,8 @@
       <p id="homeMsg">Só pra nós duas. Coloque seu nome:</p>
       <div class="namerow"><button class="avatar big" id="homeAvatar" title="Personalizar"></button><input id="nameIn" maxlength="14" placeholder="Seu nome"></div>
       <div class="row"><button class="btn" id="goBtn">Criar sala</button></div>
-      <div class="row"><button class="btn ghost" id="histBtn">📜 Histórico</button></div>
-      <div class="row"><button class="btn ghost" id="profBtn">🎨 Personalizar (ícone, cor, fundo, verso)</button></div>
+      <div class="row"><button class="btn ghost" id="histBtn">Histórico</button></div>
+      <div class="row"><button class="btn ghost" id="profBtn">Personalizar</button></div>
       <div class="row" id="demoRow"><button class="btn ghost" id="demoBtn">Jogar contra o bot</button></div>
     </div>
   </div>
@@ -307,7 +308,7 @@
 <button id="hintBtn" class="hidden" title="Dica">💡</button>
 <div id="tray" class="hidden"></div>
 <div id="toast"></div>
-<div id="winner" class="hidden"><div class="panel"><h1 id="winTxt"></h1><p>Mais uma? <span class="lives" style="letter-spacing:2px">▶</span></p><button class="btn" id="againBtn">Jogar de novo</button><div class="row"><button class="btn ghost" id="winHist">📜 Histórico</button></div><div class="row"><button class="btn ghost" id="winHome">← Voltar ao início</button></div></div></div>
+<div id="winner" class="hidden"><div class="panel"><h1 id="winTxt"></h1><p>Mais uma? <span class="lives" style="letter-spacing:2px">▶</span></p><button class="btn" id="againBtn">Jogar de novo</button><div class="row"><button class="btn ghost" id="winHist">Histórico</button></div><div class="row"><button class="btn ghost" id="winHome">← Voltar ao início</button></div></div></div>
 <div id="help" class="hidden"><div class="screen">
   <div class="topbar"><button class="backbtn" id="helpBack">← Voltar</button></div>
   <div class="panel">
@@ -329,7 +330,7 @@
     <button class="btn ghost" id="restartBtn">Reiniciar partida</button>
   </div>
   <div class="row" style="display:flex;gap:8px;margin-top:8px">
-    <button class="btn ghost" id="histBtn2">📜 Histórico</button>
+    <button class="btn ghost" id="histBtn2">Histórico</button>
     <button class="btn ghost" id="leaveBtn">← Sair da partida</button>
   </div>
   </div>
@@ -337,7 +338,7 @@
 <div id="hist" class="hidden"><div class="screen">
   <div class="topbar"><button class="backbtn" id="histBack">← Voltar</button></div>
   <div class="panel">
-    <h2>📜 Histórico</h2>
+    <h2>Histórico</h2>
     <div id="histScore"></div>
     <div id="histList"></div>
   </div>
