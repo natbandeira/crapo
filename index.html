@@ -2,6 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
+<meta name="theme-color" content="#1c0d33">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Nana &amp; Nat</title>
 <style>
@@ -9,9 +10,10 @@
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { margin: 0; height: 100%; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   html, body { position: fixed; inset: 0; width: 100%; overflow: hidden; }
+  html { background: var(--felt2); color-scheme: dark; }
   body {
     font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    background: radial-gradient(ellipse at center, var(--felt) 0%, var(--felt2) 100%);
+    background: var(--felt2) radial-gradient(ellipse at center, var(--felt) 0%, var(--felt2) 100%);
     color: #fff; overflow: hidden; user-select: none; -webkit-user-select: none;
   }
   button { font: inherit; cursor: pointer; border: 0; border-radius: 10px; padding: 10px 16px; font-weight: 700; }
@@ -95,17 +97,17 @@
   #game > * { flex: none; } body:not(.land) #game > :first-child { margin-top: auto; } body:not(.land) #game > :last-child { margin-bottom: auto; }
   body:not(.land) #board { margin: auto 0; }
   .side { display: flex; align-items: center; gap: 10px; width: 100%; justify-content: center; }
-  .piles { display: flex; gap: max(calc(var(--cw) * .3), calc(70px - var(--cw))); padding-bottom: 20px; padding-top: 6px; }
+  .piles { display: flex; gap: max(calc(var(--cw) * .3), calc(84px - var(--cw))); padding-bottom: 20px; }
   body.land .piles { padding-bottom: 0; }
-  body:not(.land) .side { flex-wrap: wrap; row-gap: 4px; }
+  body:not(.land) .side { flex-wrap: wrap; row-gap: 10px; }
   body:not(.land) .pinfo { flex-basis: 100%; display: flex; gap: 8px; align-items: center; justify-content: center; min-width: 0; }
   body:not(.land) .pinfo .turn { margin-top: 0; }
   body:not(.land) #mySide .actions { flex-direction: row; }
   /* tela deitada (computador / celular de lado): jogadoras nas laterais */
   body.land #game { flex-direction: row; justify-content: center; align-items: center; gap: calc(var(--cw) * .5); padding: 40px 4vw 28px; }
   body.land .side { width: calc(var(--cw) * 2.25 + 4px); flex: none; }
-  body.land .side { flex-direction: column; width: auto; gap: 12px; }
-  body.land .piles { display: grid; grid-template-columns: repeat(2, var(--cw)); column-gap: max(calc(var(--cw) * .25), calc(70px - var(--cw))); row-gap: calc(var(--cw) * .12 + 32px); }
+  body.land .side { flex-direction: column; width: auto; gap: 18px; }
+  body.land .piles { display: grid; grid-template-columns: repeat(2, var(--cw)); column-gap: max(calc(var(--cw) * .25), calc(84px - var(--cw))); row-gap: calc(var(--cw) * .12 + 32px); }
   body.land .actions { margin-top: 22px; }
   body.land .pinfo { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 4px; }
   body.land #status { position: fixed; left: 0; right: 0; bottom: 6px; margin: 0 auto; }
@@ -116,6 +118,7 @@
   .slot { border: 2px dashed rgba(255,255,255,.25); }
   .pile .lbl { position: absolute; top: calc(100% + 5px); left: 50%; transform: translateX(-50%); font-size: clamp(9px, calc(var(--cw) * .2), 12px); font-weight: 800; white-space: nowrap;
     padding: 1px clamp(4px, calc(var(--cw) * .1), 8px); border-radius: 9px; color: #1b1b1b; letter-spacing: .3px; }
+  .pile .lbl .n { display: inline-block; margin-left: 4px; padding: 0 3px; background: var(--ink); color: #fff; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; font-weight: 900; font-size: 1.35em; line-height: 1; vertical-align: -1px; }
   .lbl.k-monte { background: #ffd54f; } .lbl.k-mao { background: #e1bee7; } .lbl.k-lixo { background: #cfd8dc; }
   .card.fresh { transform: rotate(6deg) translate(3px, -2px); box-shadow: 0 3px 8px rgba(0,0,0,.5); }
   .card.fresh.sel { transform: rotate(6deg) translate(3px, -6px); }
@@ -262,7 +265,7 @@
       <div class="row"><button class="btn" id="goBtn">Criar sala</button></div>
       <div class="row"><button class="btn ghost" id="histBtn">📜 Histórico</button></div>
       <div class="row"><button class="btn ghost" id="profBtn">🎨 Personalizar (ícone, cor, fundo, verso)</button></div>
-      <div class="row" id="demoRow"><button class="btn ghost" id="demoBtn">Simular partida (contra o bot)</button></div>
+      <div class="row" id="demoRow"><button class="btn ghost" id="demoBtn">Jogar contra o bot</button></div>
     </div>
   </div>
   <div class="screen hidden" id="scrProf">
@@ -687,7 +690,7 @@ function sizeCards() {
     TW = 3.3;
     const avail = w * 0.92 - 16;
     let byW = avail / (2 * TW + 2 + 0.6 + 2 * 2.25 + 2 * 0.5);
-    if (byW < 56) byW = (avail - 140) / (2 * TW + 2 + 0.6 + 2 + 1); // etiquetas precisam de um espaço mínimo
+    if (byW < 64) byW = (avail - 168) / (2 * TW + 2 + 0.6 + 2 + 1); // etiquetas precisam de um espaço mínimo
     const byH = Math.min((h - 72) / (4 * 1.4 + 3 * 0.112), (h - 180) / 2.92);
     cw = Math.min(120, byW, byH) * fitScale;
   } else {
@@ -726,8 +729,11 @@ function pileEl({ cards, faceUp, label, kind, count, onClick, src, dst }) {
     if (i === arr.length - 1 && src && same(sel, src)) e.classList.add('sel');
     p.appendChild(e);
   });
-  if (label) { const l = document.createElement('div'); l.className = 'lbl k-' + (kind || label); l.textContent = label; p.appendChild(l); }
-  if (count) { const n = document.createElement('div'); n.className = 'count'; n.textContent = cards.length; p.appendChild(n); }
+  if (label) {
+    const l = document.createElement('div'); l.className = 'lbl k-' + (kind || label); l.textContent = label;
+    if (count) { const n = document.createElement('span'); n.className = 'n'; n.textContent = cards.length; l.appendChild(n); }
+    p.appendChild(l);
+  }
   if (spot) p.dataset.spot = key(spot);
   p.onclick = onClick;
   return p;
@@ -1054,7 +1060,7 @@ function startDemo(name) {
   DEMO = true; isHost = true; me = 0; room = 'demo';
   link = { send() {} };
   state = deal([pubProfile(PROFILE), { name: 'Bot', icon: '🐙', color: '#5cf08a', back: PROFILE.back === 'planeta' ? 'holanda' : 'planeta' }]);
-  setConn(true, 'simulação');
+  setConn(true, 'contra o bot');
   showGame(); render();
 }
 function botMove() {
