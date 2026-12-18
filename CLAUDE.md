@@ -44,6 +44,9 @@ Simulação contra robô: https://natbandeira.github.io/crapo/?demo
 - Clima **8-bit**: fonte Press Start 2P em títulos/botões/etiquetas (textos longos em fonte normal),
   botões quadrados com sombra dura, grade de pixels no fundo, sons de chiptune (moedinha, 1UP).
 - A fonte pixelada desenha mal o "Ô" maiúsculo: no logo o acento é feito à parte (`.hat`).
+- Números das cartas em fonte normal (o 8 da fonte pixelada fica ilegível).
+- Etiquetas e contadores têm tamanho mínimo de 7px; o espaço entre pilhas garante que não encavalem.
+- iPhone: a página é travada (`position: fixed`) e volta pro topo quando o teclado fecha, senão o topo some.
 - Cuidado: a classe `.back` é das cartas viradas; o botão de voltar usa `.backbtn`.
 
 ## Personalização (perfil)
@@ -51,7 +54,7 @@ Simulação contra robô: https://natbandeira.github.io/crapo/?demo
   caracol, lagartixa). Manter sapo, polvo e tartaruga. Evitar emojis muito novos (não aparecem em celular antigo).
 - Campo de nome escuro (fundo roxo-escuro, borda lilás, rosa ao focar). Cor: pinta o nome, o anel do ícone e os balões de reação.
 - Fundo da mesa (só na própria tela): Roxo (padrão), Verde, Rosa, Noite, Fliperama.
-- Versos: Costela-de-adão, Gatinho robô (pixel art verde, roxo e rosa), Holanda (louça azul e branca de Delft).
+- Versos: Costela-de-adão, Planeta (pixel art rosa com anel verde; o gatinho robô foi descartado), Holanda (louça azul e branca de Delft).
 - Reações (botão 😊): emojis, frases e sons sintetizados (Plim, Palmas, Ba-dum-tss, Fom-fom,
   Trombone triste, Croac). Dá pra desligar o som.
 - Nome da aba do navegador: "Nana & Nat".
