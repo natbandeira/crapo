@@ -177,12 +177,16 @@
   .sub { font-family: var(--pix); font-size: 10px; color: var(--verde); letter-spacing: 1px; }
   .lives { font-size: 14px; color: var(--rosa); margin: 10px 0 0; letter-spacing: 6px; animation: blink 1.2s steps(2, start) infinite; }
   @keyframes blink { to { visibility: hidden; } }
-  input { border-radius: 0; border: 3px solid var(--ink); box-shadow: inset 3px 3px 0 rgba(0,0,0,.15); }
+  input { border-radius: 0; border: 3px solid var(--lilas); background: var(--ink); color: #fff; caret-color: var(--rosa);
+          box-shadow: inset 3px 3px 0 rgba(0,0,0,.4); outline: none; }
+  input::placeholder { color: var(--lilas); opacity: .7; }
+  input:focus { border-color: var(--rosa); box-shadow: inset 3px 3px 0 rgba(0,0,0,.4), 0 0 0 3px rgba(255,95,184,.25); }
   .link-box { border-radius: 0; border: 2px dashed var(--lilas); }
   .opts button { border-radius: 0; background: rgba(179,136,255,.12); }
   .opts button.on { border-color: var(--rosa); background: rgba(255,95,184,.22); box-shadow: 3px 3px 0 var(--ink); }
   .opts.co button { border-radius: 0; border: 3px solid var(--ink); }
   .opts.co button.on { border-color: #fff; box-shadow: 0 0 0 3px var(--rosa); }
+  .opts.fe button { width: 70px; }
   .opts.fe button, .opts.bk button { font-family: var(--pix); font-size: 7px; font-weight: 400; line-height: 1.5; }
   .opts.bk .mini { border-radius: 2px; }
   .avatar { border-radius: 6px; border-width: 3px; background: rgba(26,12,46,.7); }
@@ -228,7 +232,7 @@
       <div class="namerow"><button class="avatar big" id="homeAvatar" title="Personalizar"></button><input id="nameIn" maxlength="14" placeholder="Seu nome"></div>
       <div class="row"><button class="btn" id="goBtn">Criar sala</button></div>
       <div class="row"><button class="btn ghost" id="profBtn">🎨 Personalizar (ícone, cor, fundo, verso)</button></div>
-      <div class="row" id="demoRow"><button class="btn ghost" id="demoBtn">Simular partida (contra o robô)</button></div>
+      <div class="row" id="demoRow"><button class="btn ghost" id="demoBtn">Simular partida (contra o bot)</button></div>
     </div>
   </div>
   <div class="screen hidden" id="scrProf">
@@ -321,7 +325,7 @@ const BACKS = {
   holanda: { nome: 'Holanda (Delft)', svg: `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 140' preserveAspectRatio='xMidYMid slice'><defs><radialGradient id='w' cx='.4' cy='.35' r='.9'><stop offset='0' stop-color='#ffffff'/><stop offset='1' stop-color='#ece6d6'/></radialGradient></defs><rect width='100' height='140' fill='url(#w)'/><rect x='5' y='5' width='90' height='130' rx='3' fill='none' stroke='#1f3f8f' stroke-width='2'/><rect x='9' y='9' width='82' height='122' rx='2' fill='none' stroke='#1f3f8f' stroke-width='.7'/><g transform='translate(9 9) rotate(0)' fill='none' stroke='#1f3f8f'><path d='M0 0Q8 0 10 8' stroke-width='1'/><path d='M0 0Q0 8 8 10' stroke-width='1'/><circle cx='4' cy='4' r='1.6' fill='#1f3f8f' stroke='none'/></g><g transform='translate(91 9) rotate(90)' fill='none' stroke='#1f3f8f'><path d='M0 0Q8 0 10 8' stroke-width='1'/><path d='M0 0Q0 8 8 10' stroke-width='1'/><circle cx='4' cy='4' r='1.6' fill='#1f3f8f' stroke='none'/></g><g transform='translate(91 131) rotate(180)' fill='none' stroke='#1f3f8f'><path d='M0 0Q8 0 10 8' stroke-width='1'/><path d='M0 0Q0 8 8 10' stroke-width='1'/><circle cx='4' cy='4' r='1.6' fill='#1f3f8f' stroke='none'/></g><g transform='translate(9 131) rotate(270)' fill='none' stroke='#1f3f8f'><path d='M0 0Q8 0 10 8' stroke-width='1'/><path d='M0 0Q0 8 8 10' stroke-width='1'/><circle cx='4' cy='4' r='1.6' fill='#1f3f8f' stroke='none'/></g><circle cx='50' cy='62' r='31' fill='none' stroke='#1f3f8f' stroke-width='1.6'/><circle cx='50' cy='62' r='28' fill='none' stroke='#1f3f8f' stroke-width='.6'/><g stroke='#1f3f8f' stroke-width='.7' fill='none'><path d='M30 83Q50 79 70 83M34 87Q50 84 66 87' /><path d='M28 44q2-2 4 0q2-2 4 0M62 40q1.6-1.6 3.2 0q1.6-1.6 3.2 0'/></g><path d='M44 82L46.4 61H53.6L56 82Z' fill='#1f3f8f'/><path d='M45.4 61.5L50 53.5L54.6 61.5Z' fill='#1f3f8f'/><rect x='48.4' y='75' width='3.2' height='7' rx='1.4' fill='#f7f4ec'/><g transform='rotate(20 50 60)'><rect x='48.6' y='35' width='2.8' height='24' fill='none' stroke='#1f3f8f' stroke-width='.8'/><path d='M48.6 41H51.4M48.6 47H51.4M48.6 53H51.4' stroke='#1f3f8f' stroke-width='.5'/><path d='M50 59V35' stroke='#1f3f8f' stroke-width='.9'/></g><g transform='rotate(110 50 60)'><rect x='48.6' y='35' width='2.8' height='24' fill='none' stroke='#1f3f8f' stroke-width='.8'/><path d='M48.6 41H51.4M48.6 47H51.4M48.6 53H51.4' stroke='#1f3f8f' stroke-width='.5'/><path d='M50 59V35' stroke='#1f3f8f' stroke-width='.9'/></g><g transform='rotate(200 50 60)'><rect x='48.6' y='35' width='2.8' height='24' fill='none' stroke='#1f3f8f' stroke-width='.8'/><path d='M48.6 41H51.4M48.6 47H51.4M48.6 53H51.4' stroke='#1f3f8f' stroke-width='.5'/><path d='M50 59V35' stroke='#1f3f8f' stroke-width='.9'/></g><g transform='rotate(290 50 60)'><rect x='48.6' y='35' width='2.8' height='24' fill='none' stroke='#1f3f8f' stroke-width='.8'/><path d='M48.6 41H51.4M48.6 47H51.4M48.6 53H51.4' stroke='#1f3f8f' stroke-width='.5'/><path d='M50 59V35' stroke='#1f3f8f' stroke-width='.9'/></g><circle cx='50' cy='60' r='1.8' fill='#1f3f8f'/><g transform='translate(32 108) scale(0.95)'><path d='M0 2V16' stroke='#1f3f8f' stroke-width='1.1'/><path d='M0 14Q-7 10-8 3Q-3 7 0 13Z M0 14Q7 10 8 3Q3 7 0 13Z' fill='#1f3f8f'/><path d='M-5 0C-6-7-2-10 0-6C2-10 6-7 5 0Q0 4-5 0Z' fill='#1f3f8f'/><path d='M0-6V1' stroke='#f7f4ec' stroke-width='.6'/></g><g transform='translate(50 104) scale(1.15)'><path d='M0 2V16' stroke='#1f3f8f' stroke-width='1.1'/><path d='M0 14Q-7 10-8 3Q-3 7 0 13Z M0 14Q7 10 8 3Q3 7 0 13Z' fill='#1f3f8f'/><path d='M-5 0C-6-7-2-10 0-6C2-10 6-7 5 0Q0 4-5 0Z' fill='#1f3f8f'/><path d='M0-6V1' stroke='#f7f4ec' stroke-width='.6'/></g><g transform='translate(68 108) scale(0.95)'><path d='M0 2V16' stroke='#1f3f8f' stroke-width='1.1'/><path d='M0 14Q-7 10-8 3Q-3 7 0 13Z M0 14Q7 10 8 3Q3 7 0 13Z' fill='#1f3f8f'/><path d='M-5 0C-6-7-2-10 0-6C2-10 6-7 5 0Q0 4-5 0Z' fill='#1f3f8f'/><path d='M0-6V1' stroke='#f7f4ec' stroke-width='.6'/></g><path d='M24 124H76' stroke='#1f3f8f' stroke-width='.7'/><path d='M38 20Q50 14 62 20' stroke='#1f3f8f' stroke-width='.8' fill='none'/><circle cx='50' cy='18' r='1.6' fill='#1f3f8f'/></svg>` },
 };
 Object.entries(BACKS).forEach(([k, b]) => document.documentElement.style.setProperty('--svg-' + k, `url("data:image/svg+xml,${encodeURIComponent(b.svg)}")`));
-const ICONS = ['🐸','🐱','🐶','🦊','🐰','🐼','🐢','🦉','🦋','🐙'];
+const ICONS = ['🐸','🐙','🐢','🦦','🦥','🦩','🦔','🦭','🐌','🦎'];
 const COLORS = ['#ff5fb8','#5cf08a','#b388ff','#ffd166','#5ce1e6','#ff9ecb'];
 const FELTS = { roxo: ['#3b1f5e', '#1c0d33', 'Roxo'], verde: ['#1f6b45', '#0f3a25', 'Verde'], rosa: ['#7a2457', '#3f0f2c', 'Rosa'],
                 noite: ['#1d2550', '#0c1030', 'Noite'], fliper: ['#202020', '#000000', 'Fliperama'] };

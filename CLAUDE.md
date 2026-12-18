@@ -47,7 +47,9 @@ Simulação contra robô: https://natbandeira.github.io/crapo/?demo
 - Cuidado: a classe `.back` é das cartas viradas; o botão de voltar usa `.backbtn`.
 
 ## Personalização (perfil)
-- Ícone: só bichos (10 opções). Cor: pinta o nome, o anel do ícone e os balões de reação.
+- Ícone: bichos menos óbvios (sapo, polvo, tartaruga, lontra, preguiça, flamingo, ouriço, foca,
+  caracol, lagartixa). Manter sapo, polvo e tartaruga. Evitar emojis muito novos (não aparecem em celular antigo).
+- Campo de nome escuro (fundo roxo-escuro, borda lilás, rosa ao focar). Cor: pinta o nome, o anel do ícone e os balões de reação.
 - Fundo da mesa (só na própria tela): Roxo (padrão), Verde, Rosa, Noite, Fliperama.
 - Versos: Costela-de-adão, Gatinho robô (pixel art verde, roxo e rosa), Holanda (louça azul e branca de Delft).
 - Reações (botão 😊): emojis, frases e sons sintetizados (Plim, Palmas, Ba-dum-tss, Fom-fom,
