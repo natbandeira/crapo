@@ -22,11 +22,26 @@
 
   /* ---------- lobby ---------- */
   #hist { background: rgba(0,0,0,.8); z-index: 50; }
-  #hist .score { font-family: var(--pix); font-size: 13px; line-height: 1.8; color: var(--verde); margin: 6px 0 14px; }
-  #hist ul { list-style: none; padding: 0; margin: 0; text-align: left; }
-  #hist li { padding: 9px 4px; border-bottom: 2px dashed rgba(179,136,255,.3); font-size: 14px; line-height: 1.4; }
-  #hist li small { display: block; opacity: .7; font-size: 12px; }
-  #hist .tag { font-family: var(--pix); font-size: 7px; background: var(--roxoM); padding: 2px 4px; margin-left: 4px; }
+  #hist .score { display: flex; gap: 10px; justify-content: center; align-items: stretch; margin: 10px 0 18px; }
+  #hist .pl { flex: 1; max-width: 140px; background: rgba(179,136,255,.12); border: 3px solid var(--lilas); padding: 10px 6px; }
+  #hist .pl.lead { border-color: var(--verde); }
+  #hist .pl .num { font-family: var(--pix); font-size: 26px; color: var(--verde); line-height: 1.3; }
+  #hist .pl .who { font-size: 14px; font-weight: 700; margin-top: 4px; word-break: break-word; }
+  #hist .pl .cap { font-family: var(--pix); font-size: 7px; color: var(--lilas); margin-top: 4px; }
+  #hist .vs { font-family: var(--pix); font-size: 12px; color: var(--rosa); align-self: center; }
+  #hist .empty { opacity: .8; margin: 10px 0; }
+  #hist .games { display: flex; flex-direction: column; gap: 10px; text-align: left; }
+  #hist .game { border: 2px solid rgba(179,136,255,.45); background: rgba(26,12,46,.6); padding: 8px 10px; }
+  #hist .when { font-family: var(--pix); font-size: 8px; color: var(--lilas); line-height: 1.6; display: flex; justify-content: space-between; gap: 6px; margin-bottom: 8px; }
+  #hist .res { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: center; }
+  #hist .side2 { display: flex; flex-direction: column; align-items: center; gap: 3px; text-align: center; min-width: 0; }
+  #hist .side2 .ic { font-size: 22px; line-height: 1; }
+  #hist .side2 .nm2 { font-size: 14px; font-weight: 700; word-break: break-word; }
+  #hist .chip { font-family: var(--pix); font-size: 7px; padding: 3px 4px 2px; color: var(--ink); }
+  #hist .win .chip { background: var(--verde); } #hist .lose .chip { background: var(--lilas); opacity: .8; }
+  #hist .lose { opacity: .75; }
+  #hist .x { font-family: var(--pix); font-size: 10px; color: var(--rosa); }
+  #hist .tag { font-family: var(--pix); font-size: 7px; background: var(--roxoM); color: #fff; padding: 2px 4px; }
   #lobby, #help, #hist { position: fixed; inset: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; z-index: 20; }
   .screen { min-height: 100%; display: flex; flex-direction: column; align-items: center; padding: 6px 12px 28px; }
   .screen > .panel { margin: auto 0; }
@@ -229,7 +244,7 @@
   .confetti { width: 8px; height: 8px; }
   #conn { font-family: var(--pix); font-size: 7px; }
   .bk-monstera { background-color: #2b1648; }
-  #hist { z-index: 55; }
+  #hist { z-index: 55; background: rgba(20,9,36,.98); }
   #toast { min-width: min(86vw, 360px); }
 </style>
 </head>
@@ -1085,23 +1100,41 @@ function recordWin() {
   HIST.push(e); saveHist(); state.recorded = true;
 }
 function showHist() {
-  const real = HIST.filter(h => !h.demo), tally = {};
-  real.forEach(h => { tally[h.w] = (tally[h.w] || 0) + 1; tally[h.l] = tally[h.l] || 0; });
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  const real = HIST.filter(h => !h.demo), tally = {}, icons = {};
+  real.forEach(h => { tally[h.w] = (tally[h.w] || 0) + 1; tally[h.l] = tally[h.l] || 0; icons[h.w] = icons[h.w] || h.wi; icons[h.l] = icons[h.l] || h.li; });
+  const names = Object.keys(tally).sort((a, b) => tally[b] - tally[a]).slice(0, 2);
   const sc = $('histScore'); sc.innerHTML = '';
-  const names = Object.keys(tally).sort((a, b) => tally[b] - tally[a]);
-  const d = document.createElement('div'); d.className = 'score';
-  d.textContent = names.length ? names.map(n => `${n} ${tally[n]}`).join('  ×  ') : 'Nenhuma partida ainda';
-  sc.appendChild(d);
-  const ul = document.createElement('ul');
+  if (names.length) {
+    const box = el('div', 'score');
+    names.forEach((n, k) => {
+      if (k === 1) box.appendChild(el('div', 'vs', '×'));
+      const pl = el('div', 'pl' + (k === 0 && (names.length === 1 || tally[n] > tally[names[1]]) ? ' lead' : ''));
+      pl.appendChild(el('div', 'num', String(tally[n])));
+      pl.appendChild(el('div', 'who', `${icons[n] || ''} ${n}`));
+      pl.appendChild(el('div', 'cap', tally[n] === 1 ? 'vitória' : 'vitórias'));
+      box.appendChild(pl);
+    });
+    sc.appendChild(box);
+  } else sc.appendChild(el('p', 'empty', 'Nenhuma partida ainda. Bora jogar! 🃏'));
+  const list = el('div', 'games');
   HIST.forEach(h => {
-    const li = document.createElement('li');
-    li.textContent = `🏆 ${h.wi || ''} ${h.w} venceu ${h.li || ''} ${h.l}`;
-    if (h.demo) { const t = document.createElement('span'); t.className = 'tag'; t.textContent = 'TREINO'; li.appendChild(t); }
-    const sm = document.createElement('small');
-    sm.textContent = new Date(h.t).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
-    li.appendChild(sm); ul.appendChild(li);
+    const g = el('div', 'game');
+    const d = new Date(h.t);
+    const when = el('div', 'when');
+    when.appendChild(el('span', '', '📅 ' + d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' })));
+    when.appendChild(el('span', '', '🕒 ' + d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })));
+    if (h.demo) when.appendChild(el('span', 'tag', 'TREINO'));
+    g.appendChild(when);
+    const res = el('div', 'res');
+    const side = (cls, ic, nm, chip) => { const sd = el('div', 'side2 ' + cls); sd.appendChild(el('div', 'ic', ic || '🙂')); sd.appendChild(el('div', 'nm2', nm)); sd.appendChild(el('div', 'chip', chip)); return sd; };
+    res.appendChild(side('win', h.wi, h.w, '🏆 VENCEU'));
+    res.appendChild(el('div', 'x', '×'));
+    res.appendChild(side('lose', h.li, h.l, 'PERDEU'));
+    g.appendChild(res); list.appendChild(g);
   });
-  const hl = $('histList'); hl.innerHTML = ''; hl.appendChild(ul);
+  const hl = $('histList'); hl.innerHTML = '';
+  if (HIST.length) { hl.appendChild(el('h3', '', 'Partidas')); hl.appendChild(list); }
   $('hist').classList.remove('hidden'); $('hist').scrollTop = 0;
 }
 
