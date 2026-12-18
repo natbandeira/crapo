@@ -355,7 +355,7 @@
     <li><b>Laterais (8 filas):</b> desce alternando cor (preto em vermelho). Fila vazia aceita qualquer carta. Só a carta de fora mexe.</li>
     <li><b>Carregar a outra:</b> pode jogar carta no crapô ou no descarte dela se for do <b>mesmo naipe</b> e <b>uma acima ou abaixo</b>.</li>
     <li><b>Sua vez:</b> mexa à vontade. Depois toque na sua <b>mão</b> pra virar uma carta: ela cai em cima do seu <b>descarte</b>. Se der pra jogar, jogue e vire outra. Quando não der (ou não quiser), toque em <b>Passar a vez</b>.</li>
-    <li><b>Seu descarte:</b> só dá pra jogar a carta que você <b>acabou de virar</b>. As que já estavam no seu descarte ficam lá até a mão acabar (aí o descarte vira a mão de novo). Em <b>Personalizar → Regras da casa</b> dá pra liberar a carta de cima do descarte e escolher como decidir quem começa (carta mais alta, cara ou coroa, jokenpô).</li>
+    <li><b>Seu descarte:</b> só dá pra jogar a carta que você <b>acabou de virar</b>. As que já estavam no seu descarte ficam lá até a mão acabar (aí o descarte vira a mão de novo). Em <b>Personalizar → Regras da casa</b> dá pra liberar a carta de baixo do descarte e escolher como decidir quem começa (carta mais alta, cara ou coroa, jokenpô).</li>
     <li><b>Prioridade:</b> se dá pra subir carta na fundação, tem que subir antes de qualquer outra jogada. E tem que jogar do crapô antes de virar a mão.</li>
     <li><b>CRAPÔ!</b> Se a outra furar a prioridade, aperte o botão <b>CRAPÔ!</b> na hora: a vez passa pra você. Se apertar errado, é alarme falso 😅 Quando alguém leva um crapô, a carta esquecida e o lugar onde ela podia ir piscam em rosa.</li>
     <li><b>Como jogar aqui:</b> toque numa carta pra selecionar e depois toque no destino. Toque duplo manda direto pra fundação. Travou? A 💡 lâmpada mostra as jogadas possíveis.</li>
@@ -1052,19 +1052,19 @@ function coinFx() {
   const starter = state.players[state.turn].name, chooser = c.chooser === me ? 'Você' : state.players[c.chooser].name;
   ov.classList.remove('hidden');
   box.innerHTML = `<h2>Cara ou coroa?</h2><p>${esc(chooser)} escolheu <b>${c.pick}</b></p><div class="coinwrap"><div class="coin"><div class="f c"><b>🐸</b>CARA</div><div class="f k"><b>👑</b>COROA</div></div></div><div class="res"></div>`;
-  const f = (c.res === 'cara' ? 1800 : 1980), coin = box.querySelector('.coin');
+  const f = (c.res === 'cara' ? 3960 : 4140), coin = box.querySelector('.coin');
   coin.animate([
     { transform: 'translateY(0) rotateX(0deg) scale(1)' },
     { transform: `translateY(-150px) rotateX(${f * .5}deg) scale(1.15)`, offset: .45 },
     { transform: `translateY(0) rotateX(${f * .93}deg) scale(1)`, offset: .82 },
     { transform: `translateY(-14px) rotateX(${f * .98}deg) scale(1)`, offset: .91 },
-    { transform: `translateY(0) rotateX(${f}deg) scale(1)` }], { duration: 1900, easing: 'cubic-bezier(.3,.6,.4,1)', fill: 'forwards' });
+    { transform: `translateY(0) rotateX(${f}deg) scale(1)` }], { duration: 2400, easing: 'cubic-bezier(.3,.6,.4,1)', fill: 'forwards' });
   if (!MUTED) try { tone(300, 1400, .35, 'triangle', .12); } catch {}
   setTimeout(() => {
     playSound('moeda');
     box.querySelector('.res').innerHTML = `Deu ${c.res.toUpperCase()}!<br>${state.turn === me ? 'Você começa!' : esc(starter) + ' começa!'}`;
-  }, 1950);
-  fxDone(3600);
+  }, 2450);
+  fxDone(4100);
 }
 function rpsFx() {
   fxBusy = true; const L = state.rps.last, ov = $('startFx'), box = $('startBox');
@@ -1113,12 +1113,11 @@ function buildProfileEditor(box) {
     b.style.background = `radial-gradient(${f[0]}, ${f[1]})`; b.className = k === PROFILE.felt ? 'on' : '';
     b.onclick = () => { PROFILE.felt = k; changed(); }; fe.appendChild(b); });
   const rh = document.createElement('h4'); rh.textContent = 'Regras da casa'; box.appendChild(rh);
-  const rn = document.createElement('p'); rn.className = 'rnote'; rn.textContent = 'Valem nas salas que você criar (e contra o bot).'; box.appendChild(rn);
   const st1 = sec('Quem começa', 'rl');
   Object.entries(STARTS).forEach(([k, t]) => { const b = document.createElement('button'); b.textContent = t; b.className = (PROFILE.start || 'classico') === k ? 'on' : '';
     b.onclick = () => { PROFILE.start = k; changed(); }; st1.appendChild(b); });
   const st2 = sec('Seu descarte', 'rl');
-  [[false, 'Só a carta virada (clássico)'], [true, 'Pode usar a de cima']].forEach(([v, t]) => { const b = document.createElement('button'); b.textContent = t; b.className = !!PROFILE.wasteTop === v ? 'on' : '';
+  [[false, 'Só a carta virada (clássico)'], [true, 'Pode usar a de baixo']].forEach(([v, t]) => { const b = document.createElement('button'); b.textContent = t; b.className = !!PROFILE.wasteTop === v ? 'on' : '';
     b.onclick = () => { PROFILE.wasteTop = v; changed(); }; st2.appendChild(b); });
   const bk = sec('Verso das suas cartas', 'bk');
   Object.entries(BACKS).forEach(([k, v]) => { const b = document.createElement('button'); b.className = k === PROFILE.back ? 'on' : '';
