@@ -78,3 +78,5 @@ Simulação contra robô: https://natbandeira.github.io/crapo/?demo
 - Celular deitado (land && h<500 → body.cland): 3 pilhas lado a lado e etiquetas mostram só o número na cor da pilha (texto em .lbl .t escondido; title tem o nome).
 - Pancada: jogar carta no crapô da outra grava st.hit={to,id}; render chama hitFx (carta do topo treme/brilha rosa, zona sacode, '+1' sobe, som de impacto) nas duas telas.
 - Zonas no celular em pé têm a mesma largura (calc com --cw), descarte centralizado embaixo no computador, .actions vazia escondida.
+- Regras da casa (Personalizar, salvas no PROFILE: start 'classico'|'moeda'|'jokenpo', wasteTop bool). Valem as de quem cria a sala (hostOpts() no deal → st.opts). wasteTop: fonte {z:'waste'} = topo do descarte quando não há carta virada; anfitriã muda ao vivo via ação 'opts'.
+- Quem começa: st.phase 'moeda' (st.coin {chooser aleatório, pick, res, id}; ação 'coin') ou 'jokenpo' (st.rps {picks, last{picks,w,id}}; ação 'rps'; empate repete). Overlay #startFx: startUI()/coinFx()/rpsFx(); fxId evita repetir animação ao recarregar; bot responde e espera fxBusy.

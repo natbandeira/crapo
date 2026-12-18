@@ -256,6 +256,26 @@
   #toast.big { font-size: 15px; color: var(--verde); border-color: var(--rosa); }
   #winner h1 { font-family: var(--pix); font-weight: 400; font-size: 18px; line-height: 1.6; color: var(--verde); text-shadow: 3px 3px 0 var(--ink); }
   #winner h1.lose { color: var(--rosa); }
+  #startFx { position: fixed; inset: 0; padding: 16px; background: rgba(10,4,20,.72); display: flex; align-items: center; justify-content: center; z-index: 34; }
+  #startBox { max-width: 360px; }
+  #startBox h2 { font-family: var(--pix); font-weight: 400; font-size: 16px; color: var(--verde); text-shadow: 3px 3px 0 var(--ink); margin: 4px 0 14px; line-height: 1.5; }
+  #startBox p { margin: 8px 0; font-size: 15px; }
+  #startBox .res { font-family: var(--pix); font-size: 12px; line-height: 1.7; color: var(--rosa); min-height: 42px; margin-top: 12px; }
+  #startBox .ch { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 12px; }
+  #startBox .ch button { font-family: var(--pix); font-size: 10px; background: var(--roxo); color: #fff; border: 3px solid var(--lilas); border-radius: 0; box-shadow: 3px 3px 0 var(--ink); padding: 10px 12px; }
+  #startBox .ch button:active { transform: translate(2px,2px); box-shadow: 1px 1px 0 var(--ink); }
+  #startBox .ch button .big { display: block; font-size: 34px; margin-bottom: 6px; font-family: system-ui, sans-serif; }
+  .coinwrap { perspective: 600px; height: 130px; display: flex; align-items: flex-end; justify-content: center; margin-top: 70px; }
+  .coin { width: 96px; height: 96px; position: relative; transform-style: preserve-3d; }
+  .coin .f { position: absolute; inset: 0; border-radius: 50%; backface-visibility: hidden; -webkit-backface-visibility: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    background: radial-gradient(circle at 35% 30%, #fff3b0, #ffd166 45%, #e0a92e); border: 5px solid #b07d12; box-shadow: inset 0 0 0 4px #ffe08a; color: #6b4a05; font-family: var(--pix); font-size: 9px; }
+  .coin .f b { font-size: 32px; font-family: system-ui, sans-serif; line-height: 1.1; }
+  .coin .f.k { transform: rotateX(180deg); }
+  .rpsrow { display: flex; justify-content: space-around; align-items: flex-end; margin-top: 8px; }
+  .rpsrow .who2 { display: flex; flex-direction: column; align-items: center; gap: 24px; min-width: 110px; font-family: var(--pix); font-size: 9px; }
+  .rpsrow .hand { font-size: 48px; line-height: 1; display: inline-block; }
+  .rnote { font-size: 12px; opacity: .75; margin: -4px 0 6px; }
+  .opts.rl button { padding: 8px 10px; font-size: 12px; font-weight: 700; }
   .react.t { font-family: var(--pix); font-weight: 400; font-size: 10px; line-height: 1.5; border-radius: 0; box-shadow: 4px 4px 0 var(--ink); }
   #tray { border-radius: 0; background: rgba(26,12,46,.96); border: 4px solid var(--lilas); }
   #tray .em button, #tray .ph button, #tray .sn button { border-radius: 0; border: 2px solid rgba(179,136,255,.35); }
@@ -323,6 +343,7 @@
 <button id="hintBtn" class="hidden" title="Dica">💡</button>
 <div id="tray" class="hidden"></div>
 <div id="toast"></div>
+<div id="startFx" class="hidden"><div class="panel" id="startBox"></div></div>
 <div id="winner" class="hidden"><div class="panel"><h1 id="winTxt"></h1><p>Mais uma? <span class="lives" style="letter-spacing:2px">▶</span></p><button class="btn" id="againBtn">Jogar de novo</button><div class="row"><button class="btn ghost" id="winHist">Histórico</button></div><div class="row"><button class="btn ghost" id="winHome">← Voltar ao início</button></div></div></div>
 <div id="help" class="hidden"><div class="screen">
   <div class="topbar"><button class="backbtn" id="helpBack">← Voltar</button></div>
@@ -334,7 +355,7 @@
     <li><b>Laterais (8 filas):</b> desce alternando cor (preto em vermelho). Fila vazia aceita qualquer carta. Só a carta de fora mexe.</li>
     <li><b>Carregar a outra:</b> pode jogar carta no crapô ou no descarte dela se for do <b>mesmo naipe</b> e <b>uma acima ou abaixo</b>.</li>
     <li><b>Sua vez:</b> mexa à vontade. Depois toque na sua <b>mão</b> pra virar uma carta: ela cai em cima do seu <b>descarte</b>. Se der pra jogar, jogue e vire outra. Quando não der (ou não quiser), toque em <b>Passar a vez</b>.</li>
-    <li><b>Seu descarte:</b> só dá pra jogar a carta que você <b>acabou de virar</b>. As que já estavam no seu descarte ficam lá até a mão acabar (aí o descarte vira a mão de novo).</li>
+    <li><b>Seu descarte:</b> só dá pra jogar a carta que você <b>acabou de virar</b>. As que já estavam no seu descarte ficam lá até a mão acabar (aí o descarte vira a mão de novo). Em <b>Personalizar → Regras da casa</b> dá pra liberar a carta de cima do descarte e escolher como decidir quem começa (carta mais alta, cara ou coroa, jokenpô).</li>
     <li><b>Prioridade:</b> se dá pra subir carta na fundação, tem que subir antes de qualquer outra jogada. E tem que jogar do crapô antes de virar a mão.</li>
     <li><b>CRAPÔ!</b> Se a outra furar a prioridade, aperte o botão <b>CRAPÔ!</b> na hora: a vez passa pra você. Se apertar errado, é alarme falso 😅 Quando alguém leva um crapô, a carta esquecida e o lugar onde ela podia ir piscam em rosa.</li>
     <li><b>Como jogar aqui:</b> toque numa carta pra selecionar e depois toque no destino. Toque duplo manda direto pra fundação. Travou? A 💡 lâmpada mostra as jogadas possíveis.</li>
@@ -381,8 +402,10 @@ const COLORS = ['#ff5fb8','#5cf08a','#b388ff','#ffd166','#5ce1e6','#ff9ecb'];
 const FELTS = { roxo: ['#3b1f5e', '#1c0d33', 'Roxo'], verde: ['#1f6b45', '#0f3a25', 'Verde'], rosa: ['#7a2457', '#3f0f2c', 'Rosa'],
                 noite: ['#1d2550', '#0c1030', 'Noite'], fliper: ['#202020', '#000000', 'Fliperama'] };
 const LSP = (typeof location !== 'undefined' && new URLSearchParams(location.search).has('local')) ? sessionStorage : localStorage;
-let PROFILE = Object.assign({ name: '', icon: '🐸', color: COLORS[0], felt: 'roxo', back: 'monstera' },
+let PROFILE = Object.assign({ name: '', icon: '🐸', color: COLORS[0], felt: 'roxo', back: 'monstera', start: 'classico', wasteTop: false },
   (() => { try { return JSON.parse(LSP.getItem('crapo:profile')) || {}; } catch { return {}; } })());
+const STARTS = { classico: 'Carta mais alta do crapô', moeda: 'Cara ou coroa', jokenpo: 'Jokenpô' };
+const hostOpts = () => ({ start: STARTS[PROFILE.start] ? PROFILE.start : 'classico', wasteTop: !!PROFILE.wasteTop });
 function saveProfile() { try { LSP.setItem('crapo:profile', JSON.stringify(PROFILE)); } catch {} }
 function applyFelt() { const f = FELTS[PROFILE.felt] || FELTS.roxo; const r = document.documentElement.style; r.setProperty('--felt', f[0]); r.setProperty('--felt2', f[1]); }
 applyFelt();
@@ -413,10 +436,14 @@ function deal(profs) {
   for (let i = 0; i < 4; i++) tableau[i] = [players[0].tabDeal[i]];
   for (let i = 0; i < 4; i++) tableau[4 + i] = [players[1].tabDeal[i]];
   players.forEach(p => delete p.tabDeal);
+  const opts = hostOpts();
   const a = topc(players[0].crapo).r, b = topc(players[1].crapo).r;
   const turn = a === b ? Math.round(Math.random()) : (a > b ? 0 : 1);
-  return { players, tableau, found: Array.from({ length: 8 }, () => []), turn, violation: null, winner: null,
-           msg: { text: `${players[turn].name} começa!`, n: 1 }, last: '', seq: 0 };
+  const st = { players, tableau, found: Array.from({ length: 8 }, () => []), turn, violation: null, winner: null,
+           msg: { text: `${players[turn].name} começa!`, n: 1 }, last: '', seq: 0, opts };
+  if (opts.start === 'moeda') { st.phase = 'moeda'; st.coin = { chooser: Math.round(Math.random()), pick: null, res: null, id: null }; st.msg = { text: 'Cara ou coroa?', n: 1 }; }
+  if (opts.start === 'jokenpo') { st.phase = 'jokenpo'; st.rps = { picks: [null, null], last: null }; st.msg = { text: 'Jokenpô!', n: 1 }; }
+  return st;
 }
 
 function getCard(st, p, src) {
@@ -424,6 +451,7 @@ function getCard(st, p, src) {
   if (src.z === 'crapo') return topc(P.crapo);
   if (src.z === 'drawn') return P.drawn;
   if (src.z === 'tab') return topc(st.tableau[src.i]);
+  if (src.z === 'waste') return st.opts && st.opts.wasteTop && !P.drawn ? topc(P.waste) : null;
   return null;
 }
 function takeCard(st, p, src) {
@@ -431,6 +459,7 @@ function takeCard(st, p, src) {
   if (src.z === 'crapo') return P.crapo.pop();
   if (src.z === 'drawn') { const c = P.drawn; P.drawn = null; return c; }
   if (src.z === 'tab') return st.tableau[src.i].pop();
+  if (src.z === 'waste') return P.waste.pop();
 }
 function canFound(c, f) { const t = topc(f); return t ? (t.s === c.s && c.r === t.r + 1) : c.r === 1; }
 function canTab(c, t) { const x = topc(t); return !x || (x.r === c.r + 1 && isRed(x) !== isRed(c)); }
@@ -450,7 +479,7 @@ function legal(st, p, src, dst) {
   return false;
 }
 function sources(st, p) {
-  const s = [{ z: 'crapo' }, { z: 'drawn' }];
+  const s = [{ z: 'crapo' }, { z: 'drawn' }, { z: 'waste' }];
   for (let i = 0; i < 8; i++) s.push({ z: 'tab', i });
   return s.filter(x => getCard(st, p, x));
 }
@@ -491,7 +520,31 @@ function apply(st, p, a) {
     if (COLORS.includes(a.color)) P.color = a.color;
     return null;
   }
+  if (a.t === 'opts') { if (p === 0 && st.opts) st.opts.wasteTop = !!a.wasteTop; return null; }
   if (st.winner != null) return 'Partida acabou';
+  if (st.phase === 'moeda') {
+    if (a.t !== 'coin') return 'Primeiro: cara ou coroa!';
+    if (st.coin.chooser !== p || st.coin.pick) return 'Não é você quem escolhe';
+    if (a.v !== 'cara' && a.v !== 'coroa') return 'Escolha cara ou coroa';
+    st.coin.pick = a.v; st.coin.res = Math.random() < .5 ? 'cara' : 'coroa'; st.coin.id = Math.random();
+    st.turn = st.coin.res === a.v ? p : 1 - p; st.phase = null;
+    st.msg = { text: `Deu ${st.coin.res}! ${st.players[st.turn].name} começa`, n: (st.msg?.n || 0) + 1, quiet: true };
+    return null;
+  }
+  if (st.phase === 'jokenpo') {
+    if (a.t !== 'rps') return 'Primeiro: jokenpô!';
+    if (!['pedra', 'papel', 'tesoura'].includes(a.v)) return 'Escolha pedra, papel ou tesoura';
+    if (st.rps.picks[p]) return 'Você já escolheu';
+    st.rps.picks[p] = a.v;
+    const [x, y] = st.rps.picks;
+    if (x && y) {
+      const beats = { pedra: 'tesoura', papel: 'pedra', tesoura: 'papel' };
+      const w = x === y ? null : (beats[x] === y ? 0 : 1);
+      st.rps.last = { picks: [x, y], w, id: Math.random() }; st.rps.picks = [null, null];
+      if (w != null) { st.turn = w; st.phase = null; st.msg = { text: `${st.players[w].name} começa!`, n: (st.msg?.n || 0) + 1, quiet: true }; }
+    }
+    return null;
+  }
   if (a.t === 'crapo') {
     if (st.turn === p) return 'É a sua vez, não dá pra gritar crapô em você mesma 😂';
     if (st.violation && st.violation.by === st.turn) {
@@ -788,7 +841,7 @@ function clickSpot(spot) {
     if (legal(state, me, sel, spot)) return act({ t: 'move', src: sel, dst: spot });
   }
   // origem?
-  const isSrc = ['crapo', 'drawn', 'tab'].includes(spot.z) && getCard(state, me, spot);
+  const isSrc = ['crapo', 'drawn', 'tab', 'waste'].includes(spot.z) && getCard(state, me, spot);
   if (isSrc) {
     if (same(sel, spot) || dbl) {
       // toque duplo / segundo toque: tenta fundação
@@ -853,7 +906,7 @@ function render() {
   } }));
   // a carta virada fica por cima do descarte
   const wasteP = pileEl({ cards: P.drawn ? [...P.waste, P.drawn] : P.waste, faceUp: true, label: 'descarte', kind: 'lixo', count: true,
-    src: P.drawn ? { z: 'drawn' } : null, onClick: () => { if (P.drawn) clickSpot({ z: 'drawn' }); } });
+    src: P.drawn ? { z: 'drawn' } : (state.opts && state.opts.wasteTop && P.waste.length ? { z: 'waste' } : null), onClick: () => { if (P.drawn) clickSpot({ z: 'drawn' }); else if (state.opts && state.opts.wasteTop) clickSpot({ z: 'waste' }); } });
   if (P.drawn) topEl(wasteP).classList.add('fresh');
   mp.appendChild(wasteP);
   const acts = document.createElement('div'); acts.className = 'actions';
@@ -878,7 +931,7 @@ function render() {
   if (state.missed && Date.now() < missedUntil) {
     const mine = state.missed.by === me;
     const k = x => !x ? null : x.z === 'crapo' ? (mine ? 'crapo' : 'oppCrapo') : x.z === 'drawn' ? null :
-      x.z === 'oppCrapo' ? (mine ? 'oppCrapo' : 'crapo') : x.z === 'oppWaste' ? (mine ? 'oppWaste' : null) : key(x);
+      x.z === 'oppCrapo' ? (mine ? 'oppCrapo' : 'crapo') : x.z === 'waste' ? (mine ? 'waste' : 'oppWaste') : x.z === 'oppWaste' ? (mine ? 'oppWaste' : null) : key(x);
     [k(state.missed.src), k(state.missed.dst)].forEach(kk => { if (!kk) return; const el = document.querySelector(`#game [data-spot="${kk}"]`); if (!el) return;
       const cs = el.querySelectorAll('.card'); (cs.length ? cs[cs.length - 1] : el.querySelector('.slot')).classList.add('missed'); });
   }
@@ -898,7 +951,7 @@ function render() {
   // mensagens
   if (state.msg && state.msg.n !== lastMsgN) {
     const first = lastMsgN === 0; lastMsgN = state.msg.n;
-    if (state.winner == null) toast(state.msg.text, state.msg.big);
+    if (state.winner == null && !state.msg.quiet && !state.phase) toast(state.msg.text, state.msg.big);
     if (!first && state.msg.text.startsWith('🐸')) playSound('sapo');
   }
   // vencedora
@@ -929,6 +982,7 @@ function render() {
   if (moved) tick();
   if (state.winner != null && state.winner === me && !wonPlayed) { wonPlayed = true; playSound('oneup'); setTimeout(() => playSound('palmas'), 700); }
   if (state.winner == null) wonPlayed = false;
+  startUI();
   botTick();
 }
 
@@ -954,6 +1008,74 @@ function showGame() {
   $('lobby').classList.add('hidden'); $('game').classList.remove('hidden'); $('menuBtn').classList.remove('hidden'); $('reactBtn').classList.remove('hidden'); $('gameBack').classList.remove('hidden');
 }
 
+/* =================== quem começa: moeda / jokenpô =================== */
+const esc = t => String(t).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]);
+const HANDS = { pedra: '✊', papel: '✋', tesoura: '✌️' };
+let fxId, fxBusy = false;
+const resId = () => state.coin ? state.coin.id : state.rps && state.rps.last ? state.rps.last.id : null;
+function startUI() {
+  const ov = $('startFx'), box = $('startBox');
+  if (!state || state.winner != null) { ov.classList.add('hidden'); fxBusy = false; return; }
+  const rid = resId();
+  if (fxId === undefined) fxId = state.phase ? null : rid;   // ao abrir/recarregar a página, não repete animação antiga
+  if (fxBusy) return;
+  if (rid && rid !== fxId) { fxId = rid; return state.coin ? coinFx() : rpsFx(); }
+  if (!state.phase) { ov.classList.add('hidden'); return; }
+  ov.classList.remove('hidden');
+  const O = state.players[1 - me];
+  if (state.phase === 'moeda') {
+    const c = state.coin, mine = c.chooser === me;
+    box.innerHTML = `<h2>Cara ou coroa?</h2><div class="coinwrap" style="margin-top:6px"><div class="coin"><div class="f c"><b>🐸</b>CARA</div><div class="f k"><b>👑</b>COROA</div></div></div>` +
+      (mine ? '<p>Você escolhe:</p><div class="ch"><button data-v="cara">Cara</button><button data-v="coroa">Coroa</button></div>'
+            : `<p>${esc(O.name)} está escolhendo…</p>`);
+    box.querySelectorAll('.ch button').forEach(b => b.onclick = () => { b.parentNode.querySelectorAll('button').forEach(x => x.disabled = true); act({ t: 'coin', v: b.dataset.v }); });
+  } else {
+    const r = state.rps, myPick = r.picks[me], other = r.picks[1 - me];
+    box.innerHTML = `<h2>Jo-ken-pô!</h2>` + (!myPick
+      ? '<p>Escolha a sua:</p><div class="ch">' + Object.entries(HANDS).map(([k, h]) => `<button data-v="${k}"><span class="big">${h}</span>${k}</button>`).join('') + '</div>'
+      : `<p>Você escolheu ${HANDS[myPick]}</p><p>Esperando ${esc(O.name)}…</p>`) +
+      `<div class="res" style="color:var(--lilas)">${other ? esc(O.name) + ' já escolheu ✓' : ''}</div>`;
+    box.querySelectorAll('.ch button').forEach(b => b.onclick = () => { b.parentNode.querySelectorAll('button').forEach(x => x.disabled = true); act({ t: 'rps', v: b.dataset.v }); });
+  }
+}
+function fxDone(delay, text) { setTimeout(() => { fxBusy = false; $('startFx').classList.add('hidden'); if (text) toast(text); render(); }, delay); }
+function coinFx() {
+  fxBusy = true; const c = state.coin, ov = $('startFx'), box = $('startBox');
+  const starter = state.players[state.turn].name, chooser = c.chooser === me ? 'Você' : state.players[c.chooser].name;
+  ov.classList.remove('hidden');
+  box.innerHTML = `<h2>Cara ou coroa?</h2><p>${esc(chooser)} escolheu <b>${c.pick}</b></p><div class="coinwrap"><div class="coin"><div class="f c"><b>🐸</b>CARA</div><div class="f k"><b>👑</b>COROA</div></div></div><div class="res"></div>`;
+  const f = (c.res === 'cara' ? 1800 : 1980), coin = box.querySelector('.coin');
+  coin.animate([
+    { transform: 'translateY(0) rotateX(0deg) scale(1)' },
+    { transform: `translateY(-150px) rotateX(${f * .5}deg) scale(1.15)`, offset: .45 },
+    { transform: `translateY(0) rotateX(${f * .93}deg) scale(1)`, offset: .82 },
+    { transform: `translateY(-14px) rotateX(${f * .98}deg) scale(1)`, offset: .91 },
+    { transform: `translateY(0) rotateX(${f}deg) scale(1)` }], { duration: 1900, easing: 'cubic-bezier(.3,.6,.4,1)', fill: 'forwards' });
+  if (!MUTED) try { tone(300, 1400, .35, 'triangle', .12); } catch {}
+  setTimeout(() => {
+    playSound('moeda');
+    box.querySelector('.res').innerHTML = `Deu ${c.res.toUpperCase()}!<br>${state.turn === me ? 'Você começa!' : esc(starter) + ' começa!'}`;
+  }, 1950);
+  fxDone(3600);
+}
+function rpsFx() {
+  fxBusy = true; const L = state.rps.last, ov = $('startFx'), box = $('startBox');
+  ov.classList.remove('hidden');
+  const nm = i => i === me ? 'Você' : esc(state.players[i].name);
+  box.innerHTML = `<h2>Jo-ken-pô!</h2><div class="rpsrow"><div class="who2"><span class="hand">✊</span>${nm(me)}</div><div class="who2"><span class="hand">✊</span>${nm(1 - me)}</div></div><div class="res"></div>`;
+  const hs = box.querySelectorAll('.hand');
+  hs.forEach(h => h.animate([{ transform: 'translateY(0) rotate(0)' }, { transform: 'translateY(-22px) rotate(-12deg)' }, { transform: 'translateY(0) rotate(0)' }], { duration: 330, iterations: 3, easing: 'ease-in-out' }));
+  if (!MUTED) try { [0, .33, .66].forEach(t => tone(520, 0, .08, 'square', .1, t)); } catch {}
+  setTimeout(() => {
+    hs[0].textContent = HANDS[L.picks[me]]; hs[1].textContent = HANDS[L.picks[1 - me]];
+    hs.forEach(h => h.animate([{ transform: 'scale(.6)' }, { transform: 'scale(1.25)' }, { transform: 'scale(1)' }], { duration: 280 }));
+    const res = box.querySelector('.res');
+    if (L.w == null) { res.innerHTML = 'Empate!<br>De novo…'; playSound('buzina'); }
+    else { res.innerHTML = L.w === me ? 'Você ganhou!<br>Você começa!' : `${nm(L.w)} ganhou!<br>${nm(L.w)} começa!`; playSound('moeda'); }
+  }, 1050);
+  fxDone(L.w == null ? 2600 : 3400);
+}
+
 /* =================== perfil =================== */
 function fillWho(el, pl) {
   const av = el.querySelector('.avatar'), nm = el.querySelector('.nm');
@@ -968,7 +1090,7 @@ function buildProfileEditor(box) {
     saveProfile(); applyFelt(); buildProfileEditor(box);
     if (state) {
       const a = { t: 'profile', icon: PROFILE.icon, color: PROFILE.color, back: PROFILE.back };
-      if (isHost) { apply(state, me, a); saveAndBroadcast(); }
+      if (isHost) { apply(state, me, a); apply(state, me, { t: 'opts', wasteTop: PROFILE.wasteTop }); saveAndBroadcast(); }
       else { link && link.send({ type: 'action', a }); apply(state, me, a); render(); }
     }
   };
@@ -982,6 +1104,14 @@ function buildProfileEditor(box) {
   Object.entries(FELTS).forEach(([k, f]) => { const b = document.createElement('button'); b.textContent = f[2];
     b.style.background = `radial-gradient(${f[0]}, ${f[1]})`; b.className = k === PROFILE.felt ? 'on' : '';
     b.onclick = () => { PROFILE.felt = k; changed(); }; fe.appendChild(b); });
+  const rh = document.createElement('h4'); rh.textContent = 'Regras da casa'; box.appendChild(rh);
+  const rn = document.createElement('p'); rn.className = 'rnote'; rn.textContent = 'Valem nas salas que você criar (e contra o bot).'; box.appendChild(rn);
+  const st1 = sec('Quem começa', 'rl');
+  Object.entries(STARTS).forEach(([k, t]) => { const b = document.createElement('button'); b.textContent = t; b.className = (PROFILE.start || 'classico') === k ? 'on' : '';
+    b.onclick = () => { PROFILE.start = k; changed(); }; st1.appendChild(b); });
+  const st2 = sec('Seu descarte', 'rl');
+  [[false, 'Só a carta virada (clássico)'], [true, 'Pode usar a de cima']].forEach(([v, t]) => { const b = document.createElement('button'); b.textContent = t; b.className = !!PROFILE.wasteTop === v ? 'on' : '';
+    b.onclick = () => { PROFILE.wasteTop = v; changed(); }; st2.appendChild(b); });
   const bk = sec('Verso das suas cartas', 'bk');
   Object.entries(BACKS).forEach(([k, v]) => { const b = document.createElement('button'); b.className = k === PROFILE.back ? 'on' : '';
     b.innerHTML = `<div class="mini bk-${k}"></div>`; b.appendChild(document.createTextNode(v.nome));
@@ -1125,6 +1255,15 @@ function botMove() {
 function botTick() {
   clearTimeout(botTimer);
   if (!DEMO || !state || state.winner != null) return;
+  if (fxBusy) { botTimer = setTimeout(botTick, 400); return; }
+  if (state.phase === 'moeda') {
+    if (state.coin.chooser === 1 && !state.coin.pick) botTimer = setTimeout(() => { apply(state, 1, { t: 'coin', v: Math.random() < .5 ? 'cara' : 'coroa' }); saveAndBroadcast(); }, 1400);
+    return;
+  }
+  if (state.phase === 'jokenpo') {
+    if (!state.rps.picks[1]) botTimer = setTimeout(() => { apply(state, 1, { t: 'rps', v: ['pedra', 'papel', 'tesoura'][Math.floor(Math.random() * 3)] }); saveAndBroadcast(); }, 900);
+    return;
+  }
   if (state.turn === 1) {
     botTimer = setTimeout(() => {
       if (state.turn !== 1 || state.winner != null) return;
