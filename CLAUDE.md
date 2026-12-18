@@ -19,6 +19,7 @@ Simulação contra robô: https://natbandeira.github.io/crapo/?demo
 - `index.html`: gerado a partir do `src.html`, trocando `/*PEERJS*/` pelo conteúdo de
   `peerjs.min.js` da versão 1.5.4 (`npm pack peerjs@1.5.4`, arquivo `package/dist/peerjs.min.js`).
   Sempre editar o `src.html` e gerar o `index.html` de novo.
+- `fonts/press-start-2p.woff2`: fonte pixelada (licença OFL em `fonts/LICENSE-press-start-2p.txt`).
 - `.nojekyll`: para o Pages servir o arquivo como está.
 
 ## Como funciona
@@ -38,10 +39,17 @@ Simulação contra robô: https://natbandeira.github.io/crapo/?demo
 - No jogo: ← (sair, com confirmação), 💡 dica, 😊 reações, ☰ regras e perfil.
 - As cartas diminuem sozinhas se não couberem na tela (`fitScale`).
 
+## Visual
+- Paleta: **verde, roxo e rosa** (variáveis `--verde`, `--roxo`, `--lilas`, `--rosa`, `--ink`).
+- Clima **8-bit**: fonte Press Start 2P em títulos/botões/etiquetas (textos longos em fonte normal),
+  botões quadrados com sombra dura, grade de pixels no fundo, sons de chiptune (moedinha, 1UP).
+- A fonte pixelada desenha mal o "Ô" maiúsculo: no logo o acento é feito à parte (`.hat`).
+- Cuidado: a classe `.back` é das cartas viradas; o botão de voltar usa `.backbtn`.
+
 ## Personalização (perfil)
 - Ícone: só bichos (10 opções). Cor: pinta o nome, o anel do ícone e os balões de reação.
-- Fundo da mesa (só na própria tela): Feltro, Noite, Vinho, Terracota, Lilás.
-- Versos: Costela-de-adão, Gatinho robô (verde e roxo), Holanda (louça azul e branca de Delft).
+- Fundo da mesa (só na própria tela): Roxo (padrão), Verde, Rosa, Noite, Fliperama.
+- Versos: Costela-de-adão, Gatinho robô (pixel art verde, roxo e rosa), Holanda (louça azul e branca de Delft).
 - Reações (botão 😊): emojis, frases e sons sintetizados (Plim, Palmas, Ba-dum-tss, Fom-fom,
   Trombone triste, Croac). Dá pra desligar o som.
 - Nome da aba do navegador: "Nana & Nat".
