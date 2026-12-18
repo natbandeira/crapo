@@ -21,7 +21,13 @@
   input { font: inherit; padding: 10px 12px; border-radius: 10px; border: 0; width: 100%; }
 
   /* ---------- lobby ---------- */
-  #lobby, #help { position: fixed; inset: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; z-index: 20; }
+  #hist { background: rgba(0,0,0,.8); z-index: 50; }
+  #hist .score { font-family: var(--pix); font-size: 13px; line-height: 1.8; color: var(--verde); margin: 6px 0 14px; }
+  #hist ul { list-style: none; padding: 0; margin: 0; text-align: left; }
+  #hist li { padding: 9px 4px; border-bottom: 2px dashed rgba(179,136,255,.3); font-size: 14px; line-height: 1.4; }
+  #hist li small { display: block; opacity: .7; font-size: 12px; }
+  #hist .tag { font-family: var(--pix); font-size: 7px; background: var(--roxoM); padding: 2px 4px; margin-left: 4px; }
+  #lobby, #help, #hist { position: fixed; inset: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; z-index: 20; }
   .screen { min-height: 100%; display: flex; flex-direction: column; align-items: center; padding: 6px 12px 28px; }
   .screen > .panel { margin: auto 0; }
   .topbar { width: 100%; max-width: 420px; min-height: 44px; display: flex; align-items: center; }
@@ -125,6 +131,8 @@
   .backpick .mini { width: 58px; height: 81px; border-radius: 7px; border: 3px solid #fff; margin: 0 auto 4px; box-shadow: 0 1px 4px #0008; }
   .backpick button.on .mini { outline: 3px solid #ffd54f; outline-offset: 2px; }  .card.back > * { display: none; }
   .card.sel { outline: 3px solid #ffd54f; outline-offset: 1px; box-shadow: 0 0 16px #ffd54f; transform: translateY(-4px); }
+  .missed { outline: 3px dashed var(--rosa) !important; outline-offset: 3px; animation: pulse .5s steps(2) infinite; }
+  @keyframes pulse { 50% { outline-color: transparent; } }
   .target { outline: 3px solid #69f0ae !important; outline-offset: 1px; box-shadow: 0 0 14px #69f0ae !important; }
   .drawnslot { position: relative; }
   .actions { display: flex; flex-direction: column; gap: 6px; align-items: stretch; min-width: 74px; }
@@ -221,6 +229,8 @@
   .confetti { width: 8px; height: 8px; }
   #conn { font-family: var(--pix); font-size: 7px; }
   .bk-monstera { background-color: #2b1648; }
+  #hist { z-index: 55; }
+  #toast { min-width: min(86vw, 360px); }
 </style>
 </head>
 <body>
@@ -235,6 +245,7 @@
       <p id="homeMsg">Só pra nós duas. Coloque seu nome:</p>
       <div class="namerow"><button class="avatar big" id="homeAvatar" title="Personalizar"></button><input id="nameIn" maxlength="14" placeholder="Seu nome"></div>
       <div class="row"><button class="btn" id="goBtn">Criar sala</button></div>
+      <div class="row"><button class="btn ghost" id="histBtn">📜 Histórico</button></div>
       <div class="row"><button class="btn ghost" id="profBtn">🎨 Personalizar (ícone, cor, fundo, verso)</button></div>
       <div class="row" id="demoRow"><button class="btn ghost" id="demoBtn">Simular partida (contra o bot)</button></div>
     </div>
@@ -278,7 +289,7 @@
 <button id="hintBtn" class="hidden" title="Dica">💡</button>
 <div id="tray" class="hidden"></div>
 <div id="toast"></div>
-<div id="winner" class="hidden"><div class="panel"><h1 id="winTxt"></h1><p>Mais uma? <span class="lives" style="letter-spacing:2px">▶</span></p><button class="btn" id="againBtn">Jogar de novo</button><div class="row"><button class="btn ghost" id="winHome">← Voltar ao início</button></div></div></div>
+<div id="winner" class="hidden"><div class="panel"><h1 id="winTxt"></h1><p>Mais uma? <span class="lives" style="letter-spacing:2px">▶</span></p><button class="btn" id="againBtn">Jogar de novo</button><div class="row"><button class="btn ghost" id="winHist">📜 Histórico</button></div><div class="row"><button class="btn ghost" id="winHome">← Voltar ao início</button></div></div></div>
 <div id="help" class="hidden"><div class="screen">
   <div class="topbar"><button class="backbtn" id="helpBack">← Voltar</button></div>
   <div class="panel">
@@ -290,7 +301,7 @@
     <li><b>Carregar a outra:</b> pode jogar carta no crapô ou no descarte dela se for do <b>mesmo naipe</b> e <b>uma acima ou abaixo</b>.</li>
     <li><b>Sua vez:</b> mexa à vontade. Depois toque na sua <b>mão</b> pra virar uma carta: ela cai em cima do seu <b>descarte</b>. Se der pra jogar, jogue e vire outra. Quando não der (ou não quiser), toque em <b>Passar a vez</b>.</li>
     <li><b>Prioridade:</b> se dá pra subir carta na fundação, tem que subir antes de qualquer outra jogada. E tem que jogar do crapô antes de virar a mão.</li>
-    <li><b>CRAPÔ!</b> Se a outra furar a prioridade, aperte o botão <b>CRAPÔ!</b> na hora: a vez passa pra você. Se apertar errado, é alarme falso 😅</li>
+    <li><b>CRAPÔ!</b> Se a outra furar a prioridade, aperte o botão <b>CRAPÔ!</b> na hora: a vez passa pra você. Se apertar errado, é alarme falso 😅 Quando alguém leva um crapô, a carta esquecida e o lugar onde ela podia ir piscam em rosa.</li>
     <li><b>Como jogar aqui:</b> toque numa carta pra selecionar e depois toque no destino. Toque duplo manda direto pra fundação. Travou? A 💡 lâmpada mostra as jogadas possíveis.</li>
   </ul>
   <h3>Seu perfil</h3>
@@ -300,8 +311,17 @@
     <button class="btn ghost" id="restartBtn">Reiniciar partida</button>
   </div>
   <div class="row" style="display:flex;gap:8px;margin-top:8px">
+    <button class="btn ghost" id="histBtn2">📜 Histórico</button>
     <button class="btn ghost" id="leaveBtn">← Sair da partida</button>
   </div>
+  </div>
+</div></div>
+<div id="hist" class="hidden"><div class="screen">
+  <div class="topbar"><button class="backbtn" id="histBack">← Voltar</button></div>
+  <div class="panel">
+    <h2>📜 Histórico</h2>
+    <div id="histScore"></div>
+    <div id="histList"></div>
   </div>
 </div></div>
 <div id="modal" class="hidden"><div class="panel">
@@ -404,6 +424,11 @@ function allDests() {
   for (let i = 0; i < 8; i++) d.push({ z: 'found', i }, { z: 'tab', i });
   return d;
 }
+function missedMove(st, p, kind) {
+  if (kind === 'found') { for (const s of sources(st, p)) for (let i = 0; i < 8; i++) if (legal(st, p, s, { z: 'found', i })) return { src: s, dst: { z: 'found', i }, card: cname(getCard(st, p, s)) }; }
+  else { const s = { z: 'crapo' }; for (const d of allDests()) if (legal(st, p, s, d)) return { src: s, dst: d, card: cname(getCard(st, p, s)) }; }
+  return null;
+}
 const foundationMoveExists = (st, p) => sources(st, p).some(s => st.found.some((f, i) => legal(st, p, s, { z: 'found', i })));
 const crapoMoveExists = (st, p) => !!topc(st.players[p].crapo) && allDests().some(d => legal(st, p, { z: 'crapo' }, d));
 
@@ -437,7 +462,9 @@ function apply(st, p, a) {
     if (st.violation && st.violation.by === st.turn) {
       const V = st.players[st.turn];
       if (V.drawn) { V.hand.push(V.drawn); V.drawn = null; }
-      say(`🐸 CRAPÔ!\n${P.name} pegou: ${st.violation.why}`, true);
+      const v = st.violation;
+      say(`🐸 CRAPÔ!\n${P.name} pegou: ${v.why}` + (v.card ? `\n(o ${v.card} ia pra ${v.dst.z === 'found' ? 'fundação' : v.dst.z === 'tab' ? 'uma fila' : v.dst.z === 'oppCrapo' ? 'o crapô de ' + P.name : 'o descarte de ' + P.name})` : ''), true);
+      st.missed = { by: v.by, src: v.src, dst: v.dst, n: st.msg.n };
       st.violation = null; st.turn = p; st.last = `${P.name} gritou crapô!`;
       return null;
     }
@@ -450,6 +477,7 @@ function apply(st, p, a) {
     if (!legal(st, p, a.src, a.dst)) return 'Jogada inválida';
     let why = null;
     if (a.dst.z !== 'found' && a.dst.z !== 'waste' && foundationMoveExists(st, p)) why = 'tinha carta pra fundação';
+    const miss = why ? missedMove(st, p, 'found') : null;
     const c = takeCard(st, p, a.src);
     if (a.dst.z === 'waste') {
       P.waste.push(c); st.turn = 1 - p; st.violation = null;
@@ -460,7 +488,7 @@ function apply(st, p, a) {
       else if (a.dst.z === 'tab') st.tableau[a.dst.i].push(c);
       else if (a.dst.z === 'oppCrapo') O.crapo.push(c);
       else if (a.dst.z === 'oppWaste') O.waste.push(c);
-      st.violation = why ? { by: p, why } : null;
+      st.violation = why ? Object.assign({ by: p, why }, miss) : null;
       st.last = `${P.name}: ${cname(c)} para ${destName(st, p, a.dst)}`;
     }
   } else if (a.t === 'draw') {
@@ -471,10 +499,11 @@ function apply(st, p, a) {
       say('O descarte virou mão de novo');
     }
     let why = null;
-    if (foundationMoveExists(st, p)) why = 'tinha carta pra fundação';
-    else if (crapoMoveExists(st, p)) why = 'dava pra jogar do crapô antes de virar a mão';
+    let miss = null;
+    if (foundationMoveExists(st, p)) { why = 'tinha carta pra fundação'; miss = missedMove(st, p, 'found'); }
+    else if (crapoMoveExists(st, p)) { why = 'dava pra jogar do crapô antes de virar a mão'; miss = missedMove(st, p, 'crapo'); }
     P.drawn = P.hand.pop();
-    st.violation = why ? { by: p, why } : null;
+    st.violation = why ? Object.assign({ by: p, why }, miss) : null;
     st.last = `${P.name} virou ${cname(P.drawn)}`;
   } else if (a.t === 'pass') {
     if (P.drawn || P.hand.length || P.waste.length) return 'Ainda tem carta pra virar';
@@ -515,6 +544,7 @@ function hostRoom() {
   isHost = true; me = 0;
   const onMsg = (m) => {
     if (m.type === 'hello') {
+      if (m.hist) mergeHist(m.hist);
       if (!state) { state = deal([pubProfile(PROFILE), m.profile || { name: m.name }]); }
       else if (m.profile) { state.players[1].name = String(m.profile.name || state.players[1].name).slice(0, 14); apply(state, 1, Object.assign({ t: 'profile' }, m.profile)); }
       saveAndBroadcast();
@@ -557,11 +587,11 @@ function hostRoom() {
 function joinRoom() {
   isHost = false; me = 1;
   const onMsg = m => {
-    if (m.type === 'state') { state = m.state; showGame(); render(); }
+    if (m.type === 'state') { state = m.state; if (m.hist) mergeHist(m.hist); showGame(); render(); }
     else if (m.type === 'err') toast(m.err);
     else if (m.type === 'react') showReaction(0, m.r);
   };
-  const hello = () => link.send({ type: 'hello', profile: pubProfile(PROFILE) });
+  const hello = () => link.send({ type: 'hello', profile: pubProfile(PROFILE), hist: HIST.filter(h => !h.demo).slice(0, 100) });
   if (LOCAL) {
     const bc = new BroadcastChannel('crapo-' + room);
     bc.onmessage = e => e.data.to === 'guest' && onMsg(e.data.m);
@@ -597,8 +627,9 @@ function joinRoom() {
 }
 
 function saveAndBroadcast() {
+  if (state && state.winner != null) recordWin();
   store.set('state:' + room, state);
-  link.send({ type: 'state', state });
+  link.send({ type: 'state', state, hist: HIST.filter(h => !h.demo).slice(0, 100) });
   render();
 }
 
@@ -617,7 +648,7 @@ function act(a) {
 
 /* =================== interface =================== */
 let resizing = false, wonPlayed = false;
-let sel = null, hint = false;          // origem selecionada {z, i?}
+let sel = null, hint = false, lastMissedN = 0, missedUntil = 0;          // origem selecionada {z, i?}
 let lastMsgN = 0;
 let lastClick = { key: '', t: 0 };
 
@@ -791,6 +822,15 @@ function render() {
   }
   ms.appendChild(acts);
 
+  // jogada esquecida depois de um crapô
+  if (state.missed && state.missed.n !== lastMissedN) { lastMissedN = state.missed.n; missedUntil = Date.now() + 3500; setTimeout(() => render(), 3600); }
+  if (state.missed && Date.now() < missedUntil) {
+    const mine = state.missed.by === me;
+    const k = x => !x ? null : x.z === 'crapo' ? (mine ? 'crapo' : 'oppCrapo') : x.z === 'drawn' ? null :
+      x.z === 'oppCrapo' ? (mine ? 'oppCrapo' : 'crapo') : x.z === 'oppWaste' ? (mine ? 'oppWaste' : null) : key(x);
+    [k(state.missed.src), k(state.missed.dst)].forEach(kk => { if (!kk) return; const el = document.querySelector(`#game [data-spot="${kk}"]`); if (!el) return;
+      const cs = el.querySelectorAll('.card'); (cs.length ? cs[cs.length - 1] : el.querySelector('.slot')).classList.add('missed'); });
+  }
   // 💡 dica (só quando pedida)
   if (hint && myTurn && state.winner == null) {
     const mark = k => { const el = document.querySelector(`#game [data-spot="${k}"]`); if (!el) return; const cs = el.querySelectorAll('.card'); (cs.length ? cs[cs.length - 1] : el.querySelector('.slot')).classList.add('target'); };
@@ -1028,6 +1068,43 @@ function botTick() {
   }
 }
 
+/* =================== histórico =================== */
+let HIST = (() => { try { return JSON.parse(LSP.getItem('crapo:history')) || []; } catch { return []; } })();
+function saveHist() { HIST.sort((a, b) => b.t - a.t); HIST = HIST.slice(0, 200); try { LSP.setItem('crapo:history', JSON.stringify(HIST)); } catch {} }
+function mergeHist(list) {
+  if (!Array.isArray(list)) return;
+  const ids = new Set(HIST.map(h => h.id));
+  list.forEach(h => { if (h && h.id && !ids.has(h.id) && !h.demo && typeof h.t === 'number') { HIST.push({ id: String(h.id), t: h.t, w: String(h.w).slice(0, 14), wi: String(h.wi || ''), l: String(h.l).slice(0, 14), li: String(h.li || '') }); ids.add(h.id); } });
+  saveHist();
+}
+function recordWin() {
+  if (!state || state.winner == null || state.recorded) return;
+  const W = state.players[state.winner], L = state.players[1 - state.winner];
+  const e = { id: (room || 'x') + '-' + Date.now(), t: Date.now(), w: W.name, wi: W.icon, l: L.name, li: L.icon };
+  if (DEMO) e.demo = true;
+  HIST.push(e); saveHist(); state.recorded = true;
+}
+function showHist() {
+  const real = HIST.filter(h => !h.demo), tally = {};
+  real.forEach(h => { tally[h.w] = (tally[h.w] || 0) + 1; tally[h.l] = tally[h.l] || 0; });
+  const sc = $('histScore'); sc.innerHTML = '';
+  const names = Object.keys(tally).sort((a, b) => tally[b] - tally[a]);
+  const d = document.createElement('div'); d.className = 'score';
+  d.textContent = names.length ? names.map(n => `${n} ${tally[n]}`).join('  ×  ') : 'Nenhuma partida ainda';
+  sc.appendChild(d);
+  const ul = document.createElement('ul');
+  HIST.forEach(h => {
+    const li = document.createElement('li');
+    li.textContent = `🏆 ${h.wi || ''} ${h.w} venceu ${h.li || ''} ${h.l}`;
+    if (h.demo) { const t = document.createElement('span'); t.className = 'tag'; t.textContent = 'TREINO'; li.appendChild(t); }
+    const sm = document.createElement('small');
+    sm.textContent = new Date(h.t).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+    li.appendChild(sm); ul.appendChild(li);
+  });
+  const hl = $('histList'); hl.innerHTML = ''; hl.appendChild(ul);
+  $('hist').classList.remove('hidden'); $('hist').scrollTop = 0;
+}
+
 /* =================== início =================== */
 const goHome = () => { location.href = location.pathname + (LOCAL ? '?local=1' : ''); };
 function roomLink() { return location.origin + location.pathname + '?sala=' + room + (LOCAL ? '&local=1' : ''); }
@@ -1099,6 +1176,10 @@ $('gameBack').onclick = confirmLeave;
 $('leaveBtn').onclick = () => { $('help').classList.add('hidden'); confirmLeave(); };
 $('helpBack').onclick = $('helpOk').onclick = () => $('help').classList.add('hidden');
 $('winHome').onclick = goHome;
+$('histBtn').onclick = showHist;
+$('winHist').onclick = showHist;
+$('histBtn2').onclick = () => { $('help').classList.add('hidden'); showHist(); };
+$('histBack').onclick = () => $('hist').classList.add('hidden');
 refreshHomeAvatar();
 $('copyBtn').onclick = async () => {
   try { await navigator.clipboard.writeText(roomLink()); toast('Link copiado! 📋'); }

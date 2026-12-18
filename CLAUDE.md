@@ -31,6 +31,12 @@ Simulação contra robô: https://natbandeira.github.io/crapo/?demo
 - Mesa: 8 fundações no centro (Ás ao Rei, mesmo naipe) e 8 filas nas laterais (desce alternando cor).
 - Prioridade: fundação antes de tudo, e jogar do crapô antes de virar a mão. Quem fura a prioridade
   pode levar um **CRAPÔ!** da outra (o jogo detecta, mas não avisa: a outra precisa apertar o botão).
+- Quando alguém leva CRAPÔ!, o aviso diz o motivo e qual carta foi esquecida, e a carta + o destino
+  piscam em rosa por ~3,5 s nas duas telas (`violation.src/dst`, `state.missed`).
+- O bot da simulação também grita crapô (às vezes) quando você fura a prioridade.
+- **Histórico:** cada partida terminada grava data/hora, quem venceu e quem perdeu (localStorage
+  `crapo:history`). A anfitriã manda a lista junto com o estado e a convidada manda a dela ao entrar;
+  as duas listas se juntam. Partidas contra o bot aparecem como TREINO e não contam no placar.
 - Sem dicas automáticas: só a 💡 lâmpada mostra jogadas, quando a pessoa toca nela.
 - Layout: tela em pé = jogadoras em cima e embaixo; tela deitada/computador = jogadoras nas laterais.
 
