@@ -284,6 +284,28 @@
   #startBox .ch button:disabled { opacity: .35; }
   .rpsrow .gs { font-size: 8px; color: var(--lilas); }
   .rpsrow .pv { min-height: 26px; display: flex; gap: 6px; align-items: center; }
+  .howopt { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 100%; padding: 14px 10px !important; }
+  .howopt .big { font-size: 30px; font-family: system-ui, sans-serif; }
+  .howopt small { font-family: system-ui, sans-serif; font-size: 12px; opacity: .8; letter-spacing: 0; text-transform: none; }
+  .rules { text-align: left; font-size: 14px; line-height: 1.5; }
+  .rules h2 { text-align: center; }
+  .rules h3 { font-family: var(--pix); font-weight: 400; font-size: 11px; color: var(--verde); margin: 18px 0 6px; line-height: 1.5; }
+  .rules p { margin: 6px 0; }
+  .rules ul { padding-left: 18px; margin: 6px 0; } .rules li { margin: 4px 0; }
+  .rules .ex { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 8px 0; padding: 8px; background: rgba(179,136,255,.1); border-left: 3px solid var(--lilas); font-size: 13px; }
+  .cc { display: inline-block; min-width: 26px; padding: 2px 4px; background: #fffdf7; color: #222; border-radius: 4px; font-weight: 900; text-align: center; font-size: 13px; line-height: 1.3; box-shadow: 0 1px 0 rgba(0,0,0,.4); }
+  .cc.r { color: #e0217f; }
+  .rules .ok { color: var(--verde); font-weight: 800; } .rules .no { color: var(--rosa); font-weight: 800; }
+  #tut { position: fixed; left: 50%; transform: translateX(-50%); width: min(92vw, 400px); z-index: 33; background: rgba(26,12,46,.96); border: 3px solid var(--verde);
+    box-shadow: 0 0 0 3px var(--ink), 6px 6px 0 3px rgba(0,0,0,.35); padding: 8px 10px; font-size: 13px; line-height: 1.4; color: #fff; }
+  #tut.top { top: 62px; } #tut.bottom { bottom: 10px; } #tut.mid { top: 50%; transform: translate(-50%, -50%); }
+  @media (max-height: 600px) { #tut { font-size: 12px; padding: 6px 8px; } #tut.top { top: 54px; } }
+  #tut .tstep { font-family: var(--pix); font-size: 8px; color: var(--verde); margin-bottom: 4px; }
+  #tut .tbtns { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; gap: 8px; }
+  #tut .tlink { background: none; color: var(--lilas); font-size: 12px; padding: 4px 0; text-decoration: underline; box-shadow: none; }
+  #tut .btn { padding: 8px 14px; font-size: 10px; }
+  .tutHL { animation: tutPulse 1s ease-in-out infinite; border-radius: 6px; position: relative; z-index: 3; }
+  @keyframes tutPulse { 0%,100% { box-shadow: 0 0 0 3px var(--verde), 0 0 10px var(--verde); } 50% { box-shadow: 0 0 0 5px var(--verde), 0 0 22px var(--verde); } }
   .rnote { font-size: 12px; opacity: .75; margin: -4px 0 6px; }
   .opts.rl button { padding: 8px 10px; font-size: 12px; font-weight: 700; }
   .react.t { font-family: var(--pix); font-weight: 400; font-size: 10px; line-height: 1.5; border-radius: 0; box-shadow: 4px 4px 0 var(--ink); }
@@ -312,7 +334,21 @@
       <div class="row"><button class="btn ghost" id="histBtn">Histórico</button></div>
       <div class="row"><button class="btn ghost" id="profBtn">Personalizar</button></div>
       <div class="row" id="demoRow"><button class="btn ghost" id="demoBtn">Jogar contra bot</button></div>
+      <div class="row"><button class="btn ghost" id="howBtn">Como jogar</button></div>
     </div>
+  </div>
+  <div class="screen hidden" id="scrHow">
+    <div class="topbar"><button class="backbtn" id="howBack">← Voltar</button></div>
+    <div class="panel">
+      <h2>Como jogar</h2>
+      <p>Nunca jogou crapô? Escolha um jeito:</p>
+      <div class="row"><button class="btn howopt" id="tutBtn"><span class="big">🎮</span>Aprender jogando<small>um tutorial passo a passo contra o bot</small></button></div>
+      <div class="row"><button class="btn ghost howopt" id="rulesBtn"><span class="big">📖</span>Ler as regras<small>tudo explicado com calma</small></button></div>
+    </div>
+  </div>
+  <div class="screen hidden" id="scrRules">
+    <div class="topbar"><button class="backbtn" id="rulesBack">← Voltar</button></div>
+    <div class="panel rules" id="rulesLobby"></div>
   </div>
   <div class="screen hidden" id="scrProf">
     <div class="topbar"><button class="backbtn" id="profBack">← Voltar</button></div>
@@ -353,23 +389,13 @@
 <button id="hintBtn" class="hidden" title="Dica">💡</button>
 <div id="tray" class="hidden"></div>
 <div id="toast"></div>
+<div id="tut" class="hidden"><div class="tstep" id="tutStep"></div><div id="tutText"></div><div class="tbtns"><button class="tlink" id="tutExit">sair do tutorial</button><button class="btn" id="tutNext">Próximo</button></div></div>
 <div id="startFx" class="hidden"><div class="panel" id="startBox"></div></div>
 <div id="winner" class="hidden"><div class="panel"><h1 id="winTxt"></h1><p>Mais uma? <span class="lives" style="letter-spacing:2px">▶</span></p><button class="btn" id="againBtn">Jogar de novo</button><div class="row"><button class="btn ghost" id="winHist">Histórico</button></div><div class="row"><button class="btn ghost" id="winHome">← Voltar ao início</button></div></div></div>
 <div id="help" class="hidden"><div class="screen">
   <div class="topbar"><button class="backbtn" id="helpBack">← Voltar</button></div>
   <div class="panel">
-  <h3 style="margin-top:0">Regras rapidinhas</h3>
-  <ul style="padding-left:18px">
-    <li><b>Objetivo:</b> ser a primeira a se livrar do seu <b>crapô</b> (o monte de 13 cartas), da <b>mão</b> e do <b>descarte</b>.</li>
-    <li><b>Centro:</b> as 8 fundações sobem do Ás ao Rei, mesmo naipe.</li>
-    <li><b>Laterais (8 filas):</b> desce alternando cor (preto em vermelho). Fila vazia aceita qualquer carta. Só a carta de fora mexe.</li>
-    <li><b>Carregar a outra:</b> pode jogar carta no crapô ou no descarte dela se for do <b>mesmo naipe</b> e <b>uma acima ou abaixo</b>.</li>
-    <li><b>Sua vez:</b> mexa à vontade. Depois toque na sua <b>mão</b> pra virar uma carta: ela cai em cima do seu <b>descarte</b>. Se der pra jogar, jogue e vire outra. Quando não der (ou não quiser), toque em <b>Passar a vez</b>.</li>
-    <li><b>Seu descarte:</b> só dá pra jogar a carta que você <b>acabou de virar</b>. As que já estavam no seu descarte ficam lá até a mão acabar (aí o descarte vira a mão de novo). Em <b>Personalizar</b> dá pra liberar a carta de baixo do descarte e escolher como decidir quem começa (carta mais alta, cara ou coroa, jokenpô, purrinha).</li>
-    <li><b>Prioridade:</b> se dá pra subir carta na fundação, tem que subir antes de qualquer outra jogada. E tem que jogar do crapô antes de virar a mão.</li>
-    <li><b>CRAPÔ!</b> (só se estiver ligado em Personalizar) Se a outra furar a prioridade, aperte o botão <b>CRAPÔ!</b> na hora: a vez passa pra você. Se apertar errado, é alarme falso 😅 Quando alguém leva um crapô, a carta esquecida e o lugar onde ela podia ir piscam em rosa.</li>
-    <li><b>Como jogar aqui:</b> toque numa carta pra selecionar e depois toque no destino. Toque duplo manda direto pra fundação. Travou? A 💡 lâmpada mostra as jogadas possíveis.</li>
-  </ul>
+  <div class="rules" id="rulesMenu"></div>
   <h3>Seu perfil</h3>
   <div class="ped" id="profMenu"></div>
   <div class="row" style="display:flex;gap:8px">
@@ -770,6 +796,7 @@ function saveAndBroadcast() {
 function act(a) {
   sel = null; hint = false;
   if (!state) return;
+  if (TUT && !(TUT_STEPS[TUT.i].allow && TUT_STEPS[TUT.i].allow(a))) { toast('Calma! Siga a dica do tutorial 😉'); render(); return; }
   if (isHost) {
     const err = apply(state, 0, a);
     if (err) { toast(err); render(); } else saveAndBroadcast();
@@ -1029,6 +1056,7 @@ function render() {
   if (state.winner != null && state.winner === me && !wonPlayed) { wonPlayed = true; playSound('oneup'); setTimeout(() => playSound('palmas'), 700); }
   if (state.winner == null) wonPlayed = false;
   startUI();
+  tutRender();
   botTick();
 }
 
@@ -1156,6 +1184,132 @@ function rpsFx() {
   }, 1050);
   fxDone(L.w == null ? 2600 : 3400);
 }
+
+/* =================== regras =================== */
+const C = (t, red) => `<span class="cc${red ? ' r' : ''}">${t}</span>`;
+const RULES_HTML = `
+<h2>Regras do crapô</h2>
+<h3>Objetivo</h3>
+<p>Ganha quem acabar primeiro com <b>todas</b> as suas cartas: o <b>crapô</b>, a <b>mão</b> e o <b>descarte</b>. Cada uma joga com o seu próprio baralho.</p>
+<h3>Suas 3 pilhas</h3>
+<ul>
+<li><b>Crapô</b> (rosa): 13 cartas, só a de cima aparece. É a mais importante: tente esvaziar ela primeiro.</li>
+<li><b>Mão</b> (lilás): o resto do baralho, virado pra baixo. Você vira uma carta de cada vez.</li>
+<li><b>Descarte</b> (verde): onde caem as cartas que você virou e não jogou.</li>
+</ul>
+<h3>A mesa</h3>
+<ul>
+<li><b>Fundações</b> (os 8 espaços do centro): começam vazias. Cada uma começa com um <b>Ás</b> e sobe no <b>mesmo naipe</b> até o Rei.</li>
+<li><b>Filas</b> (as 8 cartas dos lados): a carta desce <b>um número</b> e <b>alterna a cor</b>. Só a carta de fora de cada fila pode ser mexida. Fila vazia aceita qualquer carta.</li>
+</ul>
+<div class="ex">Fundação: ${C('A♥', 1)} → ${C('2♥', 1)} → ${C('3♥', 1)} <span class="ok">✓</span></div>
+<div class="ex">Fila: ${C('10♥', 1)} recebe ${C('9♠')} ou ${C('9♣')} <span class="ok">✓</span> · ${C('9♦', 1)} <span class="no">✗</span> (mesma cor)</div>
+<h3>Atrapalhar a outra</h3>
+<p>Você pode jogar cartas no <b>crapô</b> ou no <b>descarte</b> dela, se for do <b>mesmo naipe</b> e <b>um número acima ou abaixo</b>.</p>
+<div class="ex">Crapô dela com ${C('5♣')}: você pode pôr ${C('4♣')} ou ${C('6♣')} <span class="ok">✓</span></div>
+<h3>A sua vez</h3>
+<ol style="padding-left:18px">
+<li>Faça quantas jogadas quiser com o topo do crapô e as cartas de fora das filas.</li>
+<li>Quando acabar, toque na sua <b>mão</b> pra virar uma carta. Ela aparece em cima do descarte.</li>
+<li>Se ela encaixar em algum lugar, jogue e vire outra.</li>
+<li>Se não encaixar (ou você não quiser jogar), toque em <b>Passar a vez</b>: a carta fica no descarte e a vez vai pra outra.</li>
+</ol>
+<p>Quando a mão acaba, o descarte vira a mão de novo.</p>
+<h3>Ordem que vale ouro</h3>
+<p>Se alguma carta pode subir pra fundação, suba primeiro. E jogue do crapô antes de virar a mão. Se em <b>Personalizar</b> o "roubar a vez gritando crapô" estiver ligado, a outra pode apertar <b>CRAPÔ!</b> quando você esquecer e roubar a sua vez.</p>
+<h3>Como mexer aqui</h3>
+<ul>
+<li>Toque numa carta pra escolher e depois toque onde ela vai.</li>
+<li>Toque duas vezes numa carta pra mandar direto pra fundação.</li>
+<li>Travou? A 💡 mostra as jogadas possíveis.</li>
+<li>Em <b>Personalizar</b> dá pra escolher como decidir quem começa (carta mais alta, cara ou coroa, jokenpô, purrinha) e liberar a carta de baixo do descarte.</li>
+</ul>`;
+$('rulesLobby').innerHTML = RULES_HTML + '<div class="row"><button class="btn" id="rulesTut">Aprender jogando 🎮</button></div>';
+$('rulesMenu').innerHTML = RULES_HTML;
+
+/* =================== tutorial =================== */
+let TUT = null;   // { i } passo atual
+const tc = (o, s, r) => ({ id: `${o}${s}${r}`, s, r, o });
+function tutDeal() {
+  const st = deal([pubProfile(PROFILE), { name: 'Bot', icon: '🐙', color: '#5cf08a', back: PROFILE.back === 'planeta' ? 'holanda' : 'planeta' }]);
+  const pick = (o, list) => { const want = new Set(list.map(c => c.id)); return newDeck(o).filter(c => !want.has(c.id)); };
+  // minhas cartas (0): crapô de cima pra baixo A♥, 2♥, 9♠, 6♣, K♣; mão: 7♦ e depois 3♣
+  const myFixed = [tc(0,3,13), tc(0,3,6), tc(0,0,9), tc(0,1,2), tc(0,1,1)], myHand = [tc(0,3,3), tc(0,2,7)];
+  const myTab = [tc(0,3,2), tc(0,1,10), tc(0,0,4), tc(0,0,6)];
+  let rest = pick(0, [...myFixed, ...myHand, ...myTab]);
+  const P = st.players[0]; P.crapo = [...rest.splice(0, 8), ...myFixed]; P.hand = [...rest, ...myHand]; P.waste = []; P.drawn = null;
+  const botTab = [tc(1,3,8), tc(1,2,12), tc(1,1,11), tc(1,2,13)], botTop = tc(1,3,5);
+  let rb = pick(1, [...botTab, botTop]);
+  const B = st.players[1]; B.crapo = [...rb.splice(0, 12), botTop]; B.hand = rb; B.waste = []; B.drawn = null;
+  st.tableau = [...myTab, ...botTab].map(c => [c]);
+  st.found = Array.from({ length: 8 }, () => []);
+  st.turn = 0; st.phase = null; delete st.coin; delete st.rps; delete st.pur;
+  st.opts = { start: 'classico', wasteTop: false, crapoCall: false };
+  st.msg = { text: 'Tutorial', n: 1, quiet: true };
+  return st;
+}
+const tabWith = id => state.tableau.findIndex(t => t.some(c => c.id === id));
+const foundWith = id => state.found.findIndex(f => f.some(c => c.id === id));
+const sel$ = q => [...document.querySelectorAll(q)];
+const spotEl = k => sel$(`#game [data-spot="${k}"]`);
+const handEl = () => sel$('#mySide .lbl.k-mao').map(l => l.closest('.pile'));
+const isMove = (a, sz, dz) => a.t === 'move' && a.src.z === sz && a.dst.z === dz;
+const TUT_STEPS = [
+  { t: 'Boas-vindas ao crapô! 🐸 Ganha quem acabar primeiro com <b>todas</b> as suas cartas. Estas aqui embaixo são as suas.', hl: () => sel$('#mySide'), pos: 'top' },
+  { t: 'Este é o seu <b>crapô</b>: 13 cartas, só a de cima aparece. É a pilha mais importante: tente esvaziar ela primeiro.', hl: () => spotEl('crapo'), pos: 'top' },
+  { t: 'No meio fica a mesa. As cartas dos lados são as <b>filas</b>. Os espaços vazios do centro são as <b>fundações</b>.', hl: () => sel$('#board'), pos: 'top' },
+  { t: '<b>Fundação</b> começa com Ás e sobe no mesmo naipe (A, 2, 3… até o K). Toque no A♥ do seu crapô e depois num espaço vazio do centro.',
+    hl: () => [...spotEl('crapo'), ...sel$('#game [data-spot^="found"]')], pos: 'top', allow: a => isMove(a, 'crapo', 'found'), done: () => foundWith('011') >= 0 },
+  { t: 'Apareceu um 2♥ no crapô! Mande ele pra cima do A♥. Dica: tocar duas vezes numa carta manda direto pra fundação.',
+    hl: () => [...spotEl('crapo'), ...spotEl('found' + foundWith('011'))], pos: 'top', allow: a => isMove(a, 'crapo', 'found'), done: () => foundWith('012') >= 0 },
+  { t: '<b>Filas</b>: a carta desce um número e alterna a cor (preta em vermelha). Leve o 9♠ do crapô pra cima do 10♥.',
+    hl: () => [...spotEl('crapo'), ...spotEl('tab' + tabWith('0110'))], pos: 'top', allow: a => isMove(a, 'crapo', 'tab'), done: () => tabWith('009') >= 0 },
+  { t: 'Dá pra <b>atrapalhar a outra</b>: no crapô dela você pode jogar carta do mesmo naipe, um número acima ou abaixo. Jogue o 6♣ no 5♣ do crapô do bot.',
+    hl: () => [...spotEl('crapo'), ...spotEl('oppCrapo')], pos: 'bottom', allow: a => isMove(a, 'crapo', 'oppCrapo'), done: () => topc(state.players[1].crapo).id === '036' },
+  { t: 'O K♣ do seu crapô não tem pra onde ir. Quando acabar as jogadas, toque na sua <b>mão</b> pra virar uma carta.',
+    hl: () => handEl(), pos: 'top', allow: a => a.t === 'draw', done: () => !!state.players[0].drawn },
+  { t: 'A carta virada aparece em cima do descarte. O 7♦ encaixa no 8♣ de uma fila: jogue ele lá!',
+    hl: () => [...spotEl('drawn'), ...spotEl('tab' + tabWith('138'))], pos: 'top', allow: a => isMove(a, 'drawn', 'tab'), done: () => tabWith('027') >= 0 },
+  { t: 'Jogou a carta virada? Então pode virar outra! Toque na mão de novo.',
+    hl: () => handEl(), pos: 'top', allow: a => a.t === 'draw', done: () => !!state.players[0].drawn },
+  { t: 'O 3♣ não encaixa em lugar nenhum. Toque em <b>Passar a vez</b>: ele fica no seu descarte e a vez vai pro bot.',
+    hl: () => sel$('#mySide .actions button'), pos: 'top', allow: a => isMove(a, 'drawn', 'waste'), done: () => state.turn === 1 },
+  { t: 'Agora é a vez do bot. Repare: ele faz as jogadas dele e no fim vira a mão também…', hl: () => sel$('#oppSide'), pos: 'bottom', done: () => state.turn === 0 },
+  { t: 'Sua vez de novo! Agora você já sabe o básico. Se travar, a 💡 mostra as jogadas possíveis, e no ☰ tem as regras completas. Boa sorte! 🍀', pos: 'top', last: true },
+];
+function startTutorial() {
+  PROFILE.name = $('nameIn').value.trim() || PROFILE.name || 'Eu'; saveProfile();
+  TUT = { i: 0 };
+  startDemo(PROFILE.name);
+}
+function endTutorial() { TUT = null; sel$('.tutHL').forEach(e => e.classList.remove('tutHL')); $('tut').classList.add('hidden'); botTick(); }
+function tutRender() {
+  const box = $('tut');
+  if (!TUT || !state) { box.classList.add('hidden'); return; }
+  let st = TUT_STEPS[TUT.i];
+  while (st.done && st.done()) { TUT.i++; st = TUT_STEPS[TUT.i]; }
+  box.classList.remove('hidden');
+  $('tutStep').textContent = `TUTORIAL ${TUT.i + 1}/${TUT_STEPS.length}`;
+  $('tutText').innerHTML = st.t;
+  const nb = $('tutNext'); nb.style.display = st.done ? 'none' : ''; nb.textContent = st.last ? 'Jogar!' : 'Próximo';
+  sel$('.tutHL').forEach(e => e.classList.remove('tutHL'));
+  const hls = st.hl ? st.hl().filter(Boolean) : [];
+  hls.forEach(e => e.classList.add('tutHL'));
+  // coloca o balão onde não cobre o que precisa ser tocado
+  const rs = hls.map(e => e.getBoundingClientRect());
+  const order = [st.pos || 'top', 'top', 'bottom', 'mid'];
+  let best = null, bestN = 1e9;
+  for (const pos of order) {
+    box.classList.remove('top', 'bottom', 'mid'); box.classList.add(pos);
+    const b = box.getBoundingClientRect();
+    const n = rs.filter(r => r.height < innerHeight * .5 && r.left < b.right && r.right > b.left && r.top < b.bottom && r.bottom > b.top).length;
+    if (n < bestN) { best = pos; bestN = n; }
+    if (!n) break;
+  }
+  box.classList.remove('top', 'bottom', 'mid'); box.classList.add(best);
+}
+$('tutNext').onclick = () => { if (!TUT) return; if (TUT_STEPS[TUT.i].last) return endTutorial(); TUT.i++; render(); };
+$('tutExit').onclick = () => askModal('Sair do tutorial?', 'Dá pra fazer de novo quando quiser em "Como jogar".', 'Sair', goHome);
 
 /* =================== perfil =================== */
 function fillWho(el, pl) {
@@ -1314,17 +1468,17 @@ function botWillCall() { // decide uma vez por jogada se o robô percebe
 function startDemo(name) {
   DEMO = true; isHost = true; me = 0; room = 'demo';
   link = { send() {} };
-  state = deal([pubProfile(PROFILE), { name: 'Bot', icon: '🐙', color: '#5cf08a', back: PROFILE.back === 'planeta' ? 'holanda' : 'planeta' }]);
-  setConn(true, 'contra bot');
+  state = TUT ? tutDeal() : deal([pubProfile(PROFILE), { name: 'Bot', icon: '🐙', color: '#5cf08a', back: PROFILE.back === 'planeta' ? 'holanda' : 'planeta' }]);
+  setConn(true, TUT ? 'tutorial' : 'contra bot');
   showGame(); render();
 }
-function botMove() {
+function botMove(calm) {
   const p = 1, P = state.players[p];
   const srcs = sources(state, p), dests = allDests();
   const foundMoves = [];
   for (const s of srcs) for (let i = 0; i < 8; i++) if (legal(state, p, s, { z: 'found', i })) foundMoves.push({ t: 'move', src: s, dst: { z: 'found', i } });
   // às vezes o robô "esquece" a prioridade, pra você testar o botão CRAPÔ!
-  if (foundMoves.length && Math.random() > 0.25) return foundMoves[0];
+  if (foundMoves.length && (calm || Math.random() > 0.25)) return foundMoves[0];
   for (const d of [{ z: 'oppCrapo' }, { z: 'oppWaste' }]) for (const s of srcs) if (legal(state, p, s, d)) return { t: 'move', src: s, dst: d };
   for (let i = 0; i < 8; i++) if (legal(state, p, { z: 'crapo' }, { z: 'tab', i })) return { t: 'move', src: { z: 'crapo' }, dst: { z: 'tab', i } };
   if (P.drawn) {
@@ -1338,6 +1492,8 @@ function botTick() {
   clearTimeout(botTimer);
   if (!DEMO || !state || state.winner != null) return;
   if (fxBusy) { botTimer = setTimeout(botTick, 400); return; }
+  if (TUT && state.turn === 1) { botTimer = setTimeout(() => { if (state.turn !== 1) return; const err = apply(state, 1, botMove(true)); if (err) apply(state, 1, { t: 'move', src: { z: 'drawn' }, dst: { z: 'waste' } }); saveAndBroadcast(); }, 1300); return; }
+  if (TUT) return;
   if (state.phase === 'moeda') {
     if (state.coin.chooser === 1 && !state.coin.pick) botTimer = setTimeout(() => { apply(state, 1, { t: 'coin', v: Math.random() < .5 ? 'cara' : 'coroa' }); saveAndBroadcast(); }, 1400);
     return;
@@ -1463,7 +1619,7 @@ if (room && hostedRooms.includes(room)) {
 }
 
 function showScreen(id) {
-  ['scrHome', 'scrProf', 'scrWait', 'scrConn'].forEach(x => $(x).classList.toggle('hidden', x !== id));
+  ['scrHome', 'scrProf', 'scrWait', 'scrConn', 'scrHow', 'scrRules'].forEach(x => $(x).classList.toggle('hidden', x !== id));
   $('lobby').scrollTop = 0;
 }
 function showWait() { showScreen('scrWait'); $('linkBox').textContent = roomLink(); }
@@ -1492,6 +1648,11 @@ $('goBtn').onclick = () => {
     hostRoom();
   }
 };
+$('howBtn').onclick = () => showScreen('scrHow');
+$('howBack').onclick = () => showScreen('scrHome');
+$('rulesBtn').onclick = () => showScreen('scrRules');
+$('rulesBack').onclick = () => showScreen('scrHow');
+$('tutBtn').onclick = $('rulesTut').onclick = () => startTutorial();
 $('demoBtn').onclick = () => { PROFILE.name = $('nameIn').value.trim() || 'Eu'; saveProfile(); startDemo(PROFILE.name); };
 if (room) $('demoRow').classList.add('hidden');
 if (params.has('demo')) startDemo(store.get('name') || 'Eu');

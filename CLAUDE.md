@@ -87,3 +87,5 @@ Simulação contra robô: https://natbandeira.github.io/crapo/?demo
 - Histórico: HistStore.load/save (localStorage hoje) — ponto único pra plugar Supabase depois. Pede navigator.storage.persist().
 - Moeda: a cara mostra o ícone de quem escolhe; coroa = 👑. Frases de reação: + Hehe, Ops..., Cagona!, Vaca!! (saíram Saudade, Sorte de principiante, Tô de olho).
 - Costela-de-adão redesenhada (gerador em scratchpad leaf/gen.py): folha em coração com degradê, recortes que abrem na borda, furinhos, nervuras claras, moldura lilás fina.
+- "Como jogar" na home (scrHow): "Aprender jogando" (tutorial) ou "Ler as regras" (scrRules). RULES_HTML é a fonte única das regras (também no menu ☰ do jogo, em #rulesMenu).
+- Tutorial: TUT={i}; startTutorial() → startDemo com tutDeal() (cartas combinadas: crapô A♥,2♥,9♠,6♣,K♣; mão 7♦ e 3♣; filas 2♣,10♥,4♠,6♠ | 8♣,Q♦,J♥,K♦; crapô do bot 5♣). TUT_STEPS: texto, hl (o que brilha, classe .tutHL), allow (ação permitida; outras são bloqueadas em act), done (avança sozinho). Balão #tut se posiciona onde cobre menos o que brilha. No fim vira partida normal contra o bot.
