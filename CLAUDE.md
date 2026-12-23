@@ -85,3 +85,4 @@ Simulação contra robô: https://natbandeira.github.io/crapo/?demo
 - Roubar a vez com CRAPÔ! é opcional: PROFILE.crapoCall (padrão false) → st.opts.crapoCall; crapoOn(st) (partidas sem opts = ligado). Desligado: sem botão, bot não grita, apply recusa. Anfitriã muda ao vivo pela ação 'opts'.
 - Ícones: + corvo (🐦‍⬛, emoji novo: em aparelho antigo pode virar pássaro + quadrado) e dodô (🦤). Verso novo 'minas' (fundo creme, triângulo vermelho da bandeira de MG, moldura dupla).
 - Histórico: HistStore.load/save (localStorage hoje) — ponto único pra plugar Supabase depois. Pede navigator.storage.persist().
+- Moeda: a cara mostra o ícone de quem escolhe; coroa = 👑. Frases de reação: + Hehe, Ops..., Cagona!, Vaca!! (saíram Saudade, Sorte de principiante, Tô de olho).

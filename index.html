@@ -1073,7 +1073,7 @@ function startUI() {
   const O = state.players[1 - me];
   if (state.phase === 'moeda') {
     const c = state.coin, mine = c.chooser === me;
-    box.innerHTML = `<h2>Cara ou coroa?</h2><div class="coinwrap" style="margin-top:6px"><div class="coin"><div class="f c"><b>🐸</b>CARA</div><div class="f k"><b>👑</b>COROA</div></div></div>` +
+    box.innerHTML = `<h2>Cara ou coroa?</h2><div class="coinwrap" style="margin-top:6px"><div class="coin"><div class="f c"><b>${esc(state.players[c.chooser].icon || '🙂')}</b>CARA</div><div class="f k"><b>👑</b>COROA</div></div></div>` +
       (mine ? '<p>Você escolhe:</p><div class="ch"><button data-v="cara">Cara</button><button data-v="coroa">Coroa</button></div>'
             : `<p>${esc(O.name)} está escolhendo…</p>`);
     box.querySelectorAll('.ch button').forEach(b => b.onclick = () => { b.parentNode.querySelectorAll('button').forEach(x => x.disabled = true); act({ t: 'coin', v: b.dataset.v }); });
@@ -1109,7 +1109,7 @@ function coinFx() {
   fxBusy = true; const c = state.coin, ov = $('startFx'), box = $('startBox');
   const starter = state.players[state.turn].name, chooser = c.chooser === me ? 'Você' : state.players[c.chooser].name;
   ov.classList.remove('hidden');
-  box.innerHTML = `<h2>Cara ou coroa?</h2><p>${esc(chooser)} escolheu <b>${c.pick}</b></p><div class="coinwrap"><div class="coin"><div class="f c"><b>🐸</b>CARA</div><div class="f k"><b>👑</b>COROA</div></div></div><div class="res"></div>`;
+  box.innerHTML = `<h2>Cara ou coroa?</h2><p>${esc(chooser)} escolheu <b>${c.pick}</b></p><div class="coinwrap"><div class="coin"><div class="f c"><b>${esc(state.players[c.chooser].icon || '🙂')}</b>CARA</div><div class="f k"><b>👑</b>COROA</div></div></div><div class="res"></div>`;
   const f = (c.res === 'cara' ? 3960 : 4140), coin = box.querySelector('.coin');
   coin.animate([
     { transform: 'translateY(0) rotateX(0deg) scale(1)' },
@@ -1259,7 +1259,7 @@ function tick() { if (!MUTED) try { tone(620, 380, .05, 'square', .05); } catch 
 
 /* =================== reações =================== */
 const R_EMOJI = ['😂','😱','😍','😡','🥲','😎','👏','🔥','❤️','💀','🙄','🤡','🐸','👀','🙏','💪'];
-const R_TEXT = ['Boa jogada!', 'Aff 🙄', 'Vai logo! ⏰', 'Sorte de principiante', 'Tô de olho 👀', 'Desculpa 😇', 'Não acredito!', 'Hahaha', 'Saudade ❤️', 'GG'];
+const R_TEXT = ['Boa jogada!', 'Aff 🙄', 'Vai logo! ⏰', 'Cagona!', 'Vaca!!', 'Desculpa 😇', 'Não acredito!', 'Hahaha', 'Hehe', 'Ops...', 'GG'];
 let lastReact = 0;
 function sendReaction(r) {
   const now = Date.now(); if (now - lastReact < 700) return; lastReact = now;
