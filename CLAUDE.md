@@ -83,6 +83,7 @@ Simulação contra robô: https://natbandeira.github.io/crapo/?demo
 - Purrinha: st.phase 'purrinha', st.pur {hands, guesses, first (alterna a cada rodada), last}; ações purHand (0-3) e purGuess (0-6, segunda não repete). Ninguém acerta → nova rodada. purFx() revela palitinhos.
 - Celular em pé: pilhas da adversária espelhadas (descarte, mão, crapô), como sentada de frente. Seção 'Regras da casa' sem título (só 'Quem começa' e 'Seu descarte').
 - Roubar a vez com CRAPÔ! é opcional: PROFILE.crapoCall (padrão false) → st.opts.crapoCall; crapoOn(st) (partidas sem opts = ligado). Desligado: sem botão, bot não grita, apply recusa. Anfitriã muda ao vivo pela ação 'opts'.
-- Ícones: + corvo (🐦‍⬛, emoji novo: em aparelho antigo pode virar pássaro + quadrado) e dodô (🦤). Verso novo 'minas' (fundo creme, triângulo vermelho da bandeira de MG, moldura dupla).
+- Ícones: + corvo (🐦‍⬛, emoji novo: em aparelho antigo pode virar pássaro + quadrado) e dodô (🦤). (Verso Minas foi removido; quem tinha volta pra costela-de-adão.)
 - Histórico: HistStore.load/save (localStorage hoje) — ponto único pra plugar Supabase depois. Pede navigator.storage.persist().
 - Moeda: a cara mostra o ícone de quem escolhe; coroa = 👑. Frases de reação: + Hehe, Ops..., Cagona!, Vaca!! (saíram Saudade, Sorte de principiante, Tô de olho).
+- Costela-de-adão redesenhada (gerador em scratchpad leaf/gen.py): folha em coração com degradê, recortes que abrem na borda, furinhos, nervuras claras, moldura lilás fina.
